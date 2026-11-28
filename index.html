@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>"රටම එකට" - ඒකාබද්ධ ක්‍රියාත්මක සැලැස්ම සහ මාසික ප්‍රගති නිරීක්ෂණ පද්ධතිය</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Official Government Header Gradient */
+    .gov-header {
+      background: linear-gradient(135deg, #0c2461 0%, #1e3799 55%, #079992 100%);
+    }
+
+    /* Smooth Tab Transitions */
+    .tab-content {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Styling for Official Reports */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm 12mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        font-size: 10pt;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      table {
+        page-break-inside: auto;
+        border-collapse: collapse;
+        width: 100%;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      th, td {
+        border: 1px solid #000000 !important;
+        padding: 5px 6px !important;
+        color: #000000 !important;
+      }
+      thead {
+        display: table-header-group;
+      }
+      .strategy-print-block {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Official Banner -->
+  <header class="gov-header text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/25 shadow-inner flex-shrink-0">
+            <i data-lucide="shield-check" class="w-8 h-8 text-emerald-300"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                ජාතික වැඩසටහන
+              </span>
+              <span class="text-blue-200 text-xs font-medium">ප්‍රාදේශීය සම්බන්ධීකරණ ඒකකය</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+              "රටම එකට" - විෂ මත්ද්‍රව්‍ය රටින් තුරන් කිරීමේ ජාතික වැඩසටහන
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100 mt-0.5">
+              ඒකාබද්ධ ක්‍රියාත්මක සැලැස්ම සහ මාසික ප්‍රගති නිරීක්ෂණ පද්ධතිය
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Actions & Admin Role Controls -->
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+          <!-- Google Sheet Sync Status / Button -->
+          <button onclick="openGSheetModal()" id="btn-gsheet-status" title="Google Sheet සම්බන්ධතාවය සකසන්න" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-200 text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-400/40 transition">
+            <i data-lucide="sheet" class="w-4 h-4 text-emerald-300"></i>
+            <span id="gsheet-status-text">Google Sheet සම්බන්ධ කරන්න</span>
+          </button>
+
+          <!-- Admin Status / Login Button -->
+          <div id="admin-status-container">
+            <button onclick="openAdminModal()" class="flex items-center gap-1.5 bg-slate-900/60 hover:bg-slate-900/80 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-lg border border-amber-400/40 shadow-sm transition">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Admin පිවිසුම</span>
+            </button>
+          </div>
+
+          <button onclick="exportAllDataJSON()" title="දත්ත උපස්ථ කරන්න (Backup JSON)" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-lg border border-white/20 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">දත්ත Backup</span>
+          </button>
+          <button id="btn-header-reset" onclick="openResetModal()" title="නියැදි දත්ත නැවත පිහිටුවන්න" class="hidden items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-medium px-3 py-2 rounded-lg border border-amber-400/30 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>දත්ත පාලනය</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-900/40 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex overflow-x-auto no-scrollbar space-x-1 py-1" id="nav-tabs">
+          <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-btn active flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg whitespace-nowrap transition border-b-2 border-emerald-400 text-white bg-white/10">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-300"></i>
+            <span>1. ප්‍රධාන පුවරුව</span>
+          </button>
+          <button onclick="switchTab('action-plan')" id="tab-btn-action-plan" class="nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap transition border-b-2 border-transparent text-blue-100 hover:text-white hover:bg-white/5">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-sky-300"></i>
+            <span>2. ක්‍රියාත්මක සැලැස්ම ඇතුළත් කිරීම</span>
+          </button>
+          <button onclick="switchTab('action-plan-print')" id="tab-btn-action-plan-print" class="nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap transition border-b-2 border-transparent text-blue-100 hover:text-white hover:bg-white/5">
+            <i data-lucide="printer" class="w-4 h-4 text-rose-300"></i>
+            <span>3. ක්‍රියාත්මක සැලැස්ම මුද්‍රණය</span>
+          </button>
+          <button onclick="switchTab('monthly-progress')" id="tab-btn-monthly-progress" class="nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap transition border-b-2 border-transparent text-blue-100 hover:text-white hover:bg-white/5">
+            <i data-lucide="calendar-check-2" class="w-4 h-4 text-amber-300"></i>
+            <span>4. මාසික ප්‍රගතිය ඉදිරිපත් කිරීම</span>
+          </button>
+          <button onclick="switchTab('reports')" id="tab-btn-reports" class="nav-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap transition border-b-2 border-transparent text-blue-100 hover:text-white hover:bg-white/5">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-purple-300"></i>
+            <span>5. ප්‍රගති සාරාංශ වාර්තා</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD (ප්‍රධාන පුවරුව)                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <!-- Context Filter Bar -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="activity" class="w-5 h-5 text-teal-600"></i>
+            සමස්ත ප්‍රගති සමාලෝචනය
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">ප්‍රාදේශීය ලේකම් කොට්ඨාස මට්ටමින් සියලුම ආයතනවල ඒකාබද්ධ දත්ත සාරාංශය</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="text-xs font-semibold text-slate-600">කොට්ඨාසය:</span>
+            <select id="dash-ds-filter" onchange="renderDashboard()" class="text-xs font-bold text-blue-900 bg-transparent focus:outline-none">
+              <option value="ALL">සියලුම කොට්ඨාස</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="text-xs font-semibold text-slate-600">වර්ෂය:</span>
+            <select id="dash-year-filter" onchange="renderDashboard()" class="text-xs font-bold text-blue-900 bg-transparent focus:outline-none">
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Strategy Breakdown & Chart Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 7 Strategies Progress List -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">ප්‍රධාන උපාය මාර්ග 07 අනුව ප්‍රගතිය</h3>
+              <p class="text-xs text-slate-500">සැලසුම් කළ වැඩසටහන් සංඛ්‍යාවට සාපේක්ෂව සම්පූර්ණ කළ ප්‍රගතිය</p>
+            </div>
+            <span class="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md border border-blue-100">උපාය 7</span>
+          </div>
+          <div id="dashboard-strategy-bars" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Chart Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">මූල්‍ය ප්‍රගති විශ්ලේෂණය</h3>
+            <p class="text-xs text-slate-500 mb-4">ඇස්තමේන්තුගත මුදල vs වැය කළ මුදල (රු.)</p>
+          </div>
+          <div class="relative h-64 w-full flex items-center justify-center">
+            <canvas id="budgetChart"></canvas>
+          </div>
+          <div id="budget-summary-footer" class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex justify-between">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Institutions Overview Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">සහභාගී වන ආයතනවල සාරාංශ ප්‍රගතිය</h3>
+            <p class="text-xs text-slate-500">එක් එක් ආයතනය විසින් ඉදිරිපත් කර ඇති සැලසුම් සහ මාසික ප්‍රගති තත්ත්වය</p>
+          </div>
+          <button onclick="switchTab('action-plan')" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-lg transition self-start">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            නව ආයතනයක් / වැඩසටහනක් එක් කරන්න
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
+                <th class="py-3 px-4">ක්‍රියාත්මක ආයතනය</th>
+                <th class="py-3 px-4">දිස්ත්‍රික්කය / කොට්ඨාසය</th>
+                <th class="py-3 px-4 text-center">සැලසුම් කළ වැඩසටහන්</th>
+                <th class="py-3 px-4 text-center">සිදු කළ වැඩසටහන්</th>
+                <th class="py-3 px-4 text-center">ප්‍රතිලාභීන් (ඉලක්ක / සැබෑ)</th>
+                <th class="py-3 px-4 text-right">ඇස්තමේන්තු මුදල (රු.)</th>
+                <th class="py-3 px-4 text-center">භෞතික ප්‍රගතිය</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-institutions-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ACTION PLAN ENTRY (ඒකාබද්ධ ක්‍රියාත්මක සැලැස්ම ඇතුළත් කිරීම)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-action-plan" class="tab-content hidden space-y-6">
+
+      <!-- Step 1: Institutional Basic Details -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-teal-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">අ</span>
+            <h2 class="text-base font-bold">ආයතනික මූලික තොරතුරු (Institutional Basic Information)</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-300">පවතින ආයතනයක් තෝරන්න:</label>
+            <select id="ap-select-existing-inst" onchange="loadInstitutionToForm(this.value)" class="bg-slate-700 text-white text-xs rounded-lg px-3 py-1.5 border border-slate-600 focus:outline-none focus:border-teal-400">
+              <option value="NEW">+ නව ආයතනයක් ඇතුළත් කරන්න</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="institution-form" onsubmit="saveInstitutionProfile(event)" class="p-5 space-y-4">
+          <input type="hidden" id="inst-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 1. දිස්ත්‍රික්කය (Dropdown) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                1. දිස්ත්‍රික්කය <span class="text-red-500">*</span>
+              </label>
+              <select id="inst-district" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                <!-- Populated with all 25 Districts -->
+              </select>
+            </div>
+
+            <!-- 2. ප්‍රාදේශීය ලේකම් කොට්ඨාසය - මීගහකිවුල -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                2. ප්‍රාදේශීය ලේකම් කොට්ඨාසය <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="inst-ds-division" value="මීගහකිවුල" required placeholder="උදා: මීගහකිවුල" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition" />
+            </div>
+
+            <!-- 3. ක්‍රියාත්මක ආයතනය -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                3. ක්‍රියාත්මක ආයතනය <span class="text-red-500">*</span>
+              </label>
+              <select id="inst-name" required onchange="onAgencyOrYearSelectChange()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                <!-- Populated with Implementing Agencies -->
+              </select>
+            </div>
+
+            <!-- 4. වර්ෂය (Year Dropdown) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                4. වර්ෂය <span class="text-red-500">*</span>
+              </label>
+              <select id="inst-year" required onchange="onAgencyOrYearSelectChange()" class="w-full rounded-lg border border-slate-300 bg-blue-50/40 px-3 py-2 text-sm font-bold text-blue-950 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                <option value="2027" selected>2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 5. දැක්ම -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                5. දැක්ම (Vision) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="inst-vision" rows="3" required placeholder="ආයතනයේ දැක්ම සඳහන් කරන්න..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"></textarea>
+            </div>
+
+            <!-- 6. අරමුණ -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                6. අරමුණ (Objective) <span class="text-red-500">*</span>
+              </label>
+              <textarea id="inst-objective" rows="3" required placeholder="මෙම වැඩසටහන ක්‍රියාත්මක කිරීමේ ප්‍රධාන අරමුණ..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"></textarea>
+            </div>
+
+            <!-- 7. ප්‍රධාන අවදානම් හා ඉලක්කගත කලාප -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                7. ප්‍රධාන අවදානම් හා ඉලක්කගත කලාප <span class="text-red-500">*</span>
+              </label>
+              <textarea id="inst-risk-zones" rows="3" required placeholder="හඳුනාගත් අවදානම් ග්‍රාම නිලධාරී වසම් / කලාප..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="text-xs text-slate-500" id="inst-form-helper-note">
+              * ආයතනික මූලික තොරතුරු සුරැකීමෙන් පසු පහත උපාය මාර්ග 07 යටතේ වැඩසටහන් ඇතුළත් කළ හැක.
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-delete-inst" onclick="deleteCurrentInstitution()" class="hidden items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-red-200 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                ආයතනය මකන්න
+              </button>
+              <button type="submit" id="btn-save-inst" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold px-5 py-2 rounded-lg shadow-sm transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="btn-save-inst-text">ආයතනික තොරතුරු සුරකින්න</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 2: Program / Project Entry under 7 Strategies -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden" id="program-entry-card">
+        <div class="bg-teal-800 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-400 text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">ආ</span>
+            <div>
+              <h2 class="text-base font-bold">උපාය මාර්ග 07 යටතේ වැඩසටහන් / ව්‍යාපෘති ඇතුළත් කිරීම</h2>
+            </div>
+          </div>
+          <div class="text-xs bg-teal-900/80 px-3 py-1.5 rounded-lg border border-teal-600">
+            තෝරාගත් ආයතනය: <strong id="active-inst-badge" class="text-amber-300">කරුණාකර ඉහතින් ආයතනයක් තෝරන්න</strong>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <!-- Strategy Dropdown Selector -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+            <label class="block text-sm font-bold text-blue-950 mb-2">
+              වැඩසටහන් උපාය මාර්ගය තෝරන්න (උපාය 7):
+            </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <select id="ap-strategy-select" onchange="onStrategyChange()" class="w-full rounded-lg border-2 border-blue-400 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-blue-700 outline-none shadow-sm">
+                <!-- Populated with 7 Strategies -->
+              </select>
+              <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-blue-100">
+                <span class="font-semibold text-blue-800">උපදෙස්:</span> ඉහත Dropdown මගින් අදාළ උපාය මාර්ගය තෝරා, ඒ යටතේ ඔබ ආයතනය ක්‍රියාත්මක කිරීමට අපේක්ෂිත වැඩසටහන් පහත පෝරමයෙන් ඇතුළත් කරන්න.
+              </div>
+            </div>
+          </div>
+
+          <!-- Add / Edit Program Form -->
+          <form id="program-form" onsubmit="saveProgramItem(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+            <input type="hidden" id="prog-id" value="" />
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5" id="prog-form-title">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-teal-600"></i>
+                නව වැඩසටහනක් / ව්‍යාපෘතියක් එක් කරන්න
+              </h3>
+              <button type="button" id="btn-cancel-edit-prog" onclick="resetProgramForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
+                සංස්කරණය අවලංගු කරන්න
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <!-- අනු අංකය -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">අනු අංකය <span class="text-red-500">*</span></label>
+                <input type="text" id="prog-serial" required placeholder="උදා: 1.1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- වැඩසටහන / ව්‍යාපෘතිය -->
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">වැඩසටහන / ව්‍යාපෘතිය <span class="text-red-500">*</span></label>
+                <input type="text" id="prog-name" required placeholder="ක්‍රියාත්මක කිරීමට අපේක්ෂිත වැඩසටහනේ හෝ ව්‍යාපෘතියේ නම" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- කාර්‍යසාධන දර්ශකය -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">කාර්‍යසාධන දර්ශකය (KPI) <span class="text-red-500">*</span></label>
+                <input type="text" id="prog-kpi" required placeholder="උදා: පවත්වන ලද දැනුවත් කිරීමේ වැඩසටහන් සංඛ්‍යාව" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- කාල රාමුව -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">කාල රාමුව <span class="text-red-500">*</span></label>
+                <input type="text" id="prog-timeframe" required placeholder="උදා: 2027 ජනවාරි - දෙසැම්බර්" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- වැඩසටහන් හා ව්‍යාපෘති සංඛ්‍යාව -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">වැඩසටහන් හා ව්‍යාපෘති සංඛ්‍යාව <span class="text-red-500">*</span></label>
+                <input type="number" min="1" id="prog-target-count" required placeholder="උදා: 12" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- ප්‍රතිලාභීන් සංඛ්‍යාව -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ප්‍රතිලාභීන් සංඛ්‍යාව <span class="text-red-500">*</span></label>
+                <input type="number" min="0" id="prog-beneficiaries" required placeholder="උදා: 500" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- ඇස්තමේන්තු මුදල -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ඇස්තමේන්තු මුදල (රු.) <span class="text-red-500">*</span></label>
+                <input type="number" min="0" step="0.01" id="prog-budget" required placeholder="උදා: 150000" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- වෙනත් -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">වෙනත් (අමතර සටහන් / සම්පත් දායකත්වය)</label>
+                <input type="text" id="prog-remarks" placeholder="අදාළ නම් වෙනත් විශේෂ කරුණු සඳහන් කරන්න" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span id="btn-save-prog-text">වැඩසටහන ලැයිස්තුවට එක් කරන්න</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Programs List Table for Selected Strategy & Institution -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800" id="strategy-table-heading">
+                  තෝරාගත් උපාය මාර්ගයට අදාළ වැඩසටහන් ලැයිස්තුව
+                </h3>
+                <p id="ap-lock-notice" class="text-[11px] text-amber-700 font-medium mt-0.5 flex items-center gap-1">
+                  <i data-lucide="lock" class="w-3 h-3"></i>
+                  ඇතුළත් කළ තොරතුරු වෙනස් කිරීමට හෝ මැකීමට Admin අවසරය අවශ්‍ය වේ.
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                <input type="checkbox" id="show-all-strategies-toggle" onchange="renderActionPlanTable()" class="rounded text-teal-600 focus:ring-teal-500" />
+                <span>මෙම ආයතනයේ සියලුම උපාය මාර්ග 07 හි වැඩසටහන් පෙන්වන්න</span>
+              </label>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
+                    <th class="py-2.5 px-3">අනු අංකය</th>
+                    <th class="py-2.5 px-3">උපාය මාර්ගය</th>
+                    <th class="py-2.5 px-3">වැඩසටහන / ව්‍යාපෘතිය</th>
+                    <th class="py-2.5 px-3">කාර්‍යසාධන දර්ශකය</th>
+                    <th class="py-2.5 px-3">කාල රාමුව</th>
+                    <th class="py-2.5 px-3 text-center">වැඩසටහන් සංඛ්‍යාව</th>
+                    <th class="py-2.5 px-3 text-center">ප්‍රතිලාභීන්</th>
+                    <th class="py-2.5 px-3 text-right">ඇස්තමේන්තු මුදල (රු.)</th>
+                    <th class="py-2.5 px-3">වෙනත්</th>
+                    <th class="py-2.5 px-3 text-center">ක්‍රියාමාර්ග</th>
+                  </tr>
+                </thead>
+                <tbody id="action-plan-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ACTION PLAN OFFICIAL PRINT (ක්‍රියාත්මක සැලැස්ම මුද්‍රණය)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-action-plan-print" class="tab-content hidden space-y-6">
+      <!-- Print Filter Controls (Hidden when printing) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 no-print space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="printer" class="w-5 h-5 text-rose-600"></i>
+              ඒකාබද්ධ ක්‍රියාත්මක සැලැස්ම - නිල මුද්‍රණ ආකෘතිය (A4 Landscape)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              වර්ෂය සහ ක්‍රියාත්මක ආයතනය තෝරා නිල ආකෘතියට අනුව සම්පූර්ණ ක්‍රියාත්මක සැලැස්ම මුද්‍රණය කරන්න.
+            </p>
+          </div>
+          <button onclick="window.print()" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow-md transition self-start md:self-center">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>ක්‍රියාත්මක සැලැස්ම මුද්‍රණය කරන්න (Print)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Year Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. වර්ෂය තෝරන්න</label>
+            <select id="app-print-year" onchange="syncActionPlanPrintAgencyOptions(); renderActionPlanPrintView();" class="w-full rounded-lg border-2 border-blue-300 bg-blue-50/40 px-3 py-2 text-sm font-bold text-blue-950 outline-none">
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+
+          <!-- Agency Selector -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. ක්‍රියාත්මක ආයතනය / ඒකාබද්ධ සැලැස්ම</label>
+            <select id="app-print-agency" onchange="renderActionPlanPrintView()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Signature Date Input -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. අත්සන් දිනය (මුද්‍රණය සඳහා)</label>
+            <input type="text" id="app-print-date" value="2026.11................" oninput="renderActionPlanPrintView()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Printable Action Plan Document (Matches Uploaded Images) -->
+      <div id="printable-action-plan-sheet" class="bg-white rounded-xl shadow-sm border border-slate-300 p-6 sm:p-10 print-container text-black">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: MONTHLY PROGRESS SUBMISSION (මාසික ප්‍රගතිය ඉදිරිපත් කිරීම)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-monthly-progress" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-indigo-900 text-white px-5 py-4">
+          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <i data-lucide="calendar-check-2" class="w-5 h-5 text-amber-300"></i>
+            මාසික ප්‍රගතිය ඉදිරිපත් කිරීම (Monthly Progress Reporting)
+          </h2>
+          <p class="text-xs text-indigo-200 mt-0.5">
+            අදාළ ආයතනය, වර්ෂය සහ මාසය තෝරා එක් එක් වැඩසටහනේ මාසික ප්‍රගතිය ඇතුළත් කර සුරකින්න.
+          </p>
+        </div>
+
+        <!-- Selection Controls -->
+        <div class="p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. වර්ෂය</label>
+            <select id="mp-year-select" onchange="syncMonthlyInstitutionOptions(); renderMonthlyProgressTable();" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-indigo-950 focus:border-indigo-600 outline-none">
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. ක්‍රියාත්මක ආයතනය</label>
+            <select id="mp-institution-select" onchange="renderMonthlyProgressTable()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-600 outline-none">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. මාසය තෝරන්න</label>
+            <select id="mp-month-select" onchange="renderMonthlyProgressTable()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-indigo-900 focus:border-indigo-600 outline-none">
+              <!-- Populated with 12 Sinhala Months -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">4. උපාය මාර්ගය (පෙරහන)</label>
+            <select id="mp-strategy-filter" onchange="renderMonthlyProgressTable()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-600 outline-none">
+              <option value="ALL">සියලුම උපාය මාර්ග (01 - 07)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Monthly Entry Table -->
+        <div class="p-5">
+          <div id="mp-inst-info-banner" class="mb-4 p-3.5 rounded-lg bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="mp-lock-banner" class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4 flex-shrink-0"></i>
+            <span>සාමාන්‍ය පරිශීලකයින්ට නව මාසික ප්‍රගති දත්ත ඇතුළත් කළ හැකි නමුත්, දැනටමත් සුරකින ලද මාසික ප්‍රගති දත්ත වෙනස් කිරීමට Admin අවසරය අවශ්‍ය වේ.</span>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
+                  <th class="py-3 px-3">අනු අංකය</th>
+                  <th class="py-3 px-3 min-w-[200px]">උපාය මාර්ගය සහ වැඩසටහන</th>
+                  <th class="py-3 px-3 text-center bg-slate-200/60">වාර්ෂික ඉලක්කය<br><span class="font-normal text-[11px]">(වැඩසටහන් / ප්‍රතිලාභීන් / රු.)</span></th>
+                  <th class="py-3 px-3 text-center bg-emerald-50/70">මේ දක්වා සමුච්චිත ප්‍රගතිය<br><span class="font-normal text-[11px]">(සියලු මාස)</span></th>
+                  <th class="py-3 px-3 text-center bg-amber-50 min-w-[125px]">මෙම මාසයේ සිදු කළ වැඩසටහන්</th>
+                  <th class="py-3 px-3 text-center bg-amber-50 min-w-[125px]">මෙම මාසයේ ප්‍රතිලාභීන්</th>
+                  <th class="py-3 px-3 text-center bg-amber-50 min-w-[140px]">මෙම මාසයේ වැය කළ මුදල (රු.)</th>
+                  <th class="py-3 px-3 bg-amber-50 min-w-[160px]">තත්ත්වය / ප්‍රගති සටහන්</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-progress-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">
+              * සියලුම වැඩසටහන් වලට අදාළ මාසික දත්ත ඇතුළත් කිරීමෙන් පසු "මාසික ප්‍රගතිය සුරකින්න" බොත්තම ඔබන්න.
+            </p>
+            <button onclick="saveAllMonthlyProgress()" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-6 py-3 rounded-xl shadow-md transition">
+              <i data-lucide="save" class="w-5 h-5"></i>
+              <span>මාසික ප්‍රගතිය සුරකින්න</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: PROGRESS SUMMARY REPORTS (ප්‍රගති සාරාංශ වාර්තා)                -->
+    <!-- ===================================================================== -->
+    <section id="tab-reports" class="tab-content hidden space-y-6">
+
+      <!-- Report Controls Bar (Hidden on Print) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 no-print space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-purple-600"></i>
+              ප්‍රගති සාරාංශ වාර්තා උත්පාදනය
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">ආයතනික මට්ටමින් හෝ සමස්ත ප්‍රාදේශීය ලේකම් කොට්ඨාස මට්ටමින් වාර්තා ලබා ගන්න</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportReportCSV()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Excel / CSV බාගත කරන්න</span>
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>වාර්තාව මුද්‍රණය කරන්න (Print / PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Report Type Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">වාර්තා වර්ගය තෝරන්න</label>
+            <select id="rep-type-select" onchange="toggleReportFilters(); renderReportView();" class="w-full rounded-lg border-2 border-purple-300 bg-purple-50/40 px-3 py-2 text-sm font-bold text-purple-950 focus:border-purple-600 outline-none">
+              <option value="OVERALL">සමස්ත ප්‍රගති සාරාංශ වාර්තාව (Overall)</option>
+              <option value="INSTITUTIONAL">ආයතනික ප්‍රගති වාර්තාව (Institutional)</option>
+            </select>
+          </div>
+
+          <!-- Year Filter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">වර්ෂය</label>
+            <select id="rep-year-select" onchange="syncReportInstitutionOptions(); renderReportView();" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-blue-950 outline-none">
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+            </select>
+          </div>
+
+          <!-- DS Division Filter (for Overall) -->
+          <div id="rep-ds-wrapper">
+            <label class="block text-xs font-bold text-slate-700 mb-1">ප්‍රාදේශීය ලේකම් කොට්ඨාසය</label>
+            <select id="rep-ds-select" onchange="renderReportView()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none">
+              <option value="ALL">සියලුම කොට්ඨාස</option>
+            </select>
+          </div>
+
+          <!-- Institution Selector (for Institutional) -->
+          <div id="rep-inst-wrapper" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1">ක්‍රියාත්මක ආයතනය තෝරන්න</label>
+            <select id="rep-inst-select" onchange="renderReportView()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Month Period Filter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">කාල පරාසය (මාසය)</label>
+            <select id="rep-month-select" onchange="renderReportView()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none">
+              <option value="ALL">සමුච්චිත සමස්ත ප්‍රගතිය (සියලු මාස)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Printable Official Report Sheet -->
+      <div id="printable-report-area" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 print-container space-y-6">
+        <!-- Dynamically rendered report content -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Google Sheets Integration Modal -->
+  <div id="gsheet-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3 text-emerald-800">
+          <div class="bg-emerald-100 p-2.5 rounded-full">
+            <i data-lucide="sheet" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">Google Sheet සම්බන්ධ කිරීම (Cloud Database)</h3>
+            <p class="text-xs text-slate-500">ආයතන 08 ම ඇතුළත් කරන දත්ත එකම Google Sheet එකකට ස්වයංක්‍රීයව යොමු කිරීම</p>
+          </div>
+        </div>
+        <button onclick="closeGSheetModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Step by step guide -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
+        <div class="font-bold text-slate-900 text-sm">සම්බන්ධ කරන පියවර 04:</div>
+        <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+          <li>ඔබගේ Google Drive හි අලුත් <strong>Google Sheet</strong> එකක් සාදන්න (උදා: <em>"රටම එකට - මීගහකිවුල දත්ත"</em>).</li>
+          <li>එහි ඉහළ මෙනුවෙන් <strong>Extensions &gt; Apps Script</strong> තෝරන්න.</li>
+          <li>පහත දැක්වෙන <strong>Apps Script කේතය</strong> පිටපත් (Copy) කර එහි අලවා (Paste) Save කරන්න.</li>
+          <li>ඉහළ දකුණු කෙළවරේ ඇති <strong>Deploy &gt; New deployment &gt; Web app</strong> තෝරා, <em>Who has access</em> සඳහා <strong>"Anyone"</strong> ලබා දී Deploy කර ලැබෙන <strong>Web App URL</strong> එක පහත කොටුවේ අලවන්න.</li>
+        </ol>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-slate-700">Google Apps Script කේතය:</span>
+            <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold transition">
+              <i data-lucide="copy" class="w-3 h-3"></i> කේතය Copy කරන්න
+            </button>
+          </div>
+          <textarea id="apps-script-code-box" readonly rows="5" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-2.5 rounded-lg border border-slate-700 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Web App URL Form -->
+      <form onsubmit="saveGSheetConfig(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL එක මෙතැන අලවන්න:</label>
+          <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/...../exec" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-mono focus:border-emerald-600 outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncFromGoogleSheet(true)" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold px-3 py-2 rounded-lg transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> දැන් Sync කරන්න
+            </button>
+            <button type="button" onclick="disconnectGSheet()" class="text-xs text-red-600 hover:underline font-semibold px-2 py-1">
+              සම්බන්ධතාවය ඉවත් කරන්න
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeGSheetModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition">
+              වසන්න
+            </button>
+            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2 rounded-lg shadow-sm transition">
+              URL සුරකින්න සහ සම්බන්ධ කරන්න
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-blue-900">
+        <div class="bg-blue-100 p-2.5 rounded-full">
+          <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Admin පිවිසුම</h3>
+          <p class="text-xs text-slate-500">තොරතුරු වෙනස් කිරීම සහ මකා දැමීම සඳහා</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin මුරපදය (PIN) ඇතුළත් කරන්න</label>
+          <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-center text-lg font-bold tracking-widest focus:border-blue-600 outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1 text-center">පෙරනිමි Admin PIN අංකය: <strong class="text-blue-900">1234</strong></p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAdminModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-lg transition">
+            අවලංගු කරන්න
+          </button>
+          <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold py-2.5 rounded-lg shadow-sm transition">
+            පිවිසෙන්න
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation / Reset Modal -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-amber-600">
+        <div class="bg-amber-100 p-2.5 rounded-full">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">දත්ත කළමනාකරණය</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        මීගහකිවුල ප්‍රාදේශීය ලේකම් කොට්ඨාසය සඳහා පෙර සකස් කළ නියැදි දත්ත (Sample Data) නැවත පූරණය කිරීමට හෝ සියලු දත්ත මකා හිස් පද්ධතියක් ලබා ගැනීමට පහත විකල්ප තෝරන්න.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <button onclick="restoreSampleData()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+          නියැදි දත්ත නැවත පූරණය කරන්න
+        </button>
+        <button onclick="clearAllDataEmpty()" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+          සියලු දත්ත මකා හිස් කරන්න
+        </button>
+      </div>
+      <button onclick="closeResetModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-lg transition">
+        අවලංගු කරන්න
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & MASTER LISTS (SINHALA)
+    // =========================================================================
+    const STORAGE_KEY = 'ratama_ekata_action_plan_db_v3';
+    const GSHEET_URL_KEY = 'ratama_ekata_gsheet_webapp_url';
+    const ADMIN_SESSION_KEY = 'ratama_ekata_is_admin';
+    const ADMIN_PIN = '1234';
+
+    const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var dbSheet = ss.getSheetByName("RAW_DB");
+  if (!dbSheet) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "empty" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var jsonStr = dbSheet.getRange("A1").getValue();
+  return ContentService.createTextOutput(jsonStr || '{"status":"empty"}')
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+
+  // 1. Save full JSON backup in hidden/raw sheet for multi-device sync
+  var dbSheet = ss.getSheetByName("RAW_DB") || ss.insertSheet("RAW_DB");
+  dbSheet.getRange("A1").setValue(JSON.stringify(data));
+
+  // 2. Write human-readable table to "Action_Plan_&_Progress" sheet
+  var reportSheet = ss.getSheetByName("Action_Plan_&_Progress") || ss.insertSheet("Action_Plan_&_Progress");
+  reportSheet.clear();
+  var headers = [
+    "වර්ෂය", "දිස්ත්‍රික්කය", "ප්‍රා.ලේ. කොට්ඨාසය", "ක්‍රියාත්මක ආයතනය",
+    "උපාය මාර්ගය", "අනු අංකය", "වැඩසටහන / ව්‍යාපෘතිය", "කාර්‍යසාධන දර්ශකය",
+    "කාල රාමුව", "සැලසුම් කළ වැඩසටහන්", "සිදු කළ වැඩසටහන්",
+    "ඉලක්කගත ප්‍රතිලාභීන්", "සැබෑ ප්‍රතිලාභීන්", "ඇස්තමේන්තු මුදල (රු.)", "වැය කළ මුදල (රු.)", "වෙනත්"
+  ];
+  var rows = [headers];
+  var strategies = {
+    1: "01. නිවාරණය", 2: "02. ප්‍රතිකාර හා පුණරුත්ථාපනය", 3: "03. නීතිය ක්‍රියාත්මක කිරීම",
+    4: "04. දත්ත කළමනාකරණය", 5: "05. ජීවනෝපාය", 6: "06. ප්‍රචාරණය, සංස්කෘතික සහ මාධ්‍ය",
+    7: "07. කමිටු හා සංවිධාන කැඳවීම"
+  };
+
+  (data.programs || []).forEach(function(p) {
+    var inst = (data.institutions || []).filter(function(i) { return i.id === p.institutionId; })[0] || {};
+    var progs = (data.progress || []).filter(function(pr) { return pr.programId === p.id; });
+    var doneP = 0, doneB = 0, spent = 0;
+    progs.forEach(function(pr) {
+      doneP += Number(pr.completedPrograms || 0);
+      doneB += Number(pr.reachedBeneficiaries || 0);
+      spent += Number(pr.spentBudget || 0);
+    });
+    rows.push([
+      inst.year || 2027, inst.district || "", inst.dsDivision || "", inst.name || "",
+      strategies[p.strategyId] || "", p.serialNo, p.name, p.kpi, p.timeframe,
+      Number(p.targetPrograms || 0), doneP, Number(p.targetBeneficiaries || 0), doneB,
+      Number(p.estimatedBudget || 0), spent, p.remarks || ""
+    ]);
+  });
+
+  reportSheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+  reportSheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#d9ead3");
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    const IMPLEMENTING_AGENCIES = [
+      "ප්‍රාදේශීය ලේකම් කාර්‍යාලය",
+      "බදුල්ල පොලීසිය",
+      "කන්දකැටිය පොලීසිය",
+      "මඩොල්සිම පොලීසිය",
+      "අරාව පොලීසිය",
+      "පරිවාස කාර්‍යාලය",
+      "සුරාබදු කාර්‍යාලය",
+      "කොට්ඨාස අධ්‍යාපන කාර්‍යාලය"
+    ];
+
+    const DISTRICTS = [
+      "බදුල්ල", "කොළඹ", "ගම්පහ", "කළුතර", "මහනුවර", "මාතලේ", "නුවරඑළිය",
+      "ගාල්ල", "මාතර", "හම්බන්තොට", "යාපනය", "කිලිනොච්චිය", "මන්නාරම",
+      "වවුනියාව", "මුලතිව්", "මඩකලපුව", "අම්පාර", "ත්‍රිකුණාමලය", "කුරුණෑගල",
+      "පුත්තලම", "අනුරාධපුරය", "පොළොන්නරුව", "මොණරාගල", "රත්නපුර", "කෑගල්ල"
+    ];
+
+    const MONTHS = [
+      { id: 1, name: "ජනවාරි" }, { id: 2, name: "පෙබරවාරි" }, { id: 3, name: "මාර්තු" },
+      { id: 4, name: "අප්‍රේල්" }, { id: 5, name: "මැයි" }, { id: 6, name: "ජූනි" },
+      { id: 7, name: "ජූලි" }, { id: 8, name: "අගෝස්තු" }, { id: 9, name: "සැප්තැම්බර්" },
+      { id: 10, name: "ඔක්තෝබර්" }, { id: 11, name: "නොවැම්බර්" }, { id: 12, name: "දෙසැම්බර්" }
+    ];
+
+    const STRATEGIES = [
+      { id: 1, code: "01", name: "නිවාරණය", printTitle: "උපාය 01 - නිවාරණය (Prevention)", badge: "bg-emerald-100 text-emerald-800 border-emerald-200", bar: "bg-emerald-600" },
+      { id: 2, code: "02", name: "ප්‍රතිකාර හා පුණරුත්ථාපනය", printTitle: "උපාය 02: ප්‍රතිකාර හා පුනරුත්ථාපනය (Treatment & Rehabilitation)", badge: "bg-sky-100 text-sky-800 border-sky-200", bar: "bg-sky-600" },
+      { id: 3, code: "03", name: "නීතිය ක්‍රියාත්මක කිරීම", printTitle: "උපාය 03: නීතිය ක්‍රියාත්මක කිරීම (Enforcement)", badge: "bg-indigo-100 text-indigo-800 border-indigo-200", bar: "bg-indigo-600" },
+      { id: 4, code: "04", name: "දත්ත කළමනාකරණය", printTitle: "උපාය 04: දත්ත කළමනාකරණය (Data Management)", badge: "bg-purple-100 text-purple-800 border-purple-200", bar: "bg-purple-600" },
+      { id: 5, code: "05", name: "ජීවනෝපාය", printTitle: "උපාය 05: ජීවනෝපාය (Alternative Livelihood)", badge: "bg-amber-100 text-amber-800 border-amber-200", bar: "bg-amber-500" },
+      { id: 6, code: "06", name: "ප්‍රචාරණය, සංස්කෘතික සහ මාධ්‍ය වැඩසටහන්", printTitle: "උපාය 06: ප්‍රචාරණය, සංස්කෘතික සහ මාධ්‍ය වැඩසටහන්", badge: "bg-rose-100 text-rose-800 border-rose-200", bar: "bg-rose-600" },
+      { id: 7, code: "07", name: "කමිටු හා සංවිධාන නිසි පරිදි කැදවීම", printTitle: "උපාය 07: කමිටු හා සංවිධාන නිසි පරිදි කැඳවීම", badge: "bg-teal-100 text-teal-800 border-teal-200", bar: "bg-teal-600" }
+    ];
+
+    // =========================================================================
+    // 2. INITIAL SAMPLE DATA (MEEGAHAKIVULA DS DIVISION - 2027)
+    // =========================================================================
+    function getInitialSampleData() {
+      return {
+        institutions: [
+          {
+            id: "inst-ds-meegahakivula-2027",
+            district: "බදුල්ල",
+            dsDivision: "මීගහකිවුල",
+            name: "ප්‍රාදේශීය ලේකම් කාර්‍යාලය",
+            year: 2027,
+            vision: "විෂ මත්ද්‍රව්‍යයෙන් තොර සුරක්ෂිත, සෞභාග්‍යමත් මීගහකිවුල ප්‍රාදේශීය ලේකම් කොට්ඨාසයක් බිහි කිරීම.",
+            objective: "ප්‍රාදේශීය මට්ටමින් සියලු රාජ්‍ය ආයතන හා ප්‍රජා සංවිධාන ඒකාබද්ධ කරමින් මත්ද්‍රව්‍ය නිවාරණය, ප්‍රතිකාර යොමු කිරීම සහ විකල්ප ජීවනෝපාය සංවර්ධනය තුළින් මත්ද්‍රව්‍ය භාවිතය තුරන් කිරීම.",
+            riskZones: "මීගහකිවුල නගරය, කන්දකැටිය මායිම් ගම්මාන, අරාව, තල්දෙන සහ කැටවත්ත ග්‍රාම නිලධාරී වසම්."
+          },
+          {
+            id: "inst-police-kandaketiya-2027",
+            district: "බදුල්ල",
+            dsDivision: "මීගහකිවුල",
+            name: "කන්දකැටිය පොලීසිය",
+            year: 2027,
+            vision: "මත්ද්‍රව්‍ය ජාවාරමෙන් හා අපරාධවලින් තොර සාමකාමී පොලිස් බල ප්‍රදේශයක් ගොඩනැගීම.",
+            objective: "නීති විරෝධී මත්ද්‍රව්‍ය වැටලීම් ශක්තිමත් කිරීම, සැපයුම් ජාල අඩපණ කිරීම සහ ප්‍රජා පොලිස් කමිටු හරහා තරුණ ප්‍රජාව ආරක්ෂා කිරීම.",
+            riskZones: "කන්දකැටිය, මීගහකිවුල ප්‍රධාන මාර්ග ආශ්‍රිත ප්‍රදේශ සහ හුදකලා වතු ආශ්‍රිත කලාප."
+          },
+          {
+            id: "inst-edu-meegahakivula-2027",
+            district: "බදුල්ල",
+            dsDivision: "මීගහකිවුල",
+            name: "කොට්ඨාස අධ්‍යාපන කාර්‍යාලය",
+            year: 2027,
+            vision: "මත්ද්‍රව්‍ය විරෝධී සාරධර්මවලින් පිරිපුන් විනයගරුක පාසල් දරු පරපුරක් බිහි කිරීම.",
+            objective: "කොට්ඨාසයේ සියලුම පාසල්වල ශිෂ්‍ය මත්ද්‍රව්‍ය නිවාරණ කමිටු සක්‍රීය කිරීම සහ දෙමාපියන් හා සිසුන් දැනුවත් කිරීම.",
+            riskZones: "කොට්ඨාසයේ ද්විතීයික පාසල් 14 සහ උපකාරක පන්ති පවත්වන නගර කලාප."
+          }
+        ],
+        programs: [
+          {
+            id: "prog-1",
+            institutionId: "inst-ds-meegahakivula-2027",
+            strategyId: 1,
+            serialNo: "1.1",
+            name: "ග්‍රාම නිලධාරී වසම් මට්ටමින් ප්‍රජා මත්ද්‍රව්‍ය නිවාරණ දැනුවත් කිරීමේ වැඩමුළු",
+            kpi: "පවත්වන ලද දැනුවත් කිරීමේ වැඩමුළු සංඛ්‍යාව",
+            timeframe: "2027 ජනවාරි - දෙසැම්බර්",
+            targetPrograms: 20,
+            targetBeneficiaries: 1200,
+            estimatedBudget: 150000,
+            remarks: "ග්‍රාම නිලධාරීන් සහ සංවර්ධන නිලධාරීන්ගේ සම්බන්ධීකරණයෙන්"
+          },
+          {
+            id: "prog-2",
+            institutionId: "inst-ds-meegahakivula-2027",
+            strategyId: 2,
+            serialNo: "2.1",
+            name: "මත්ද්‍රව්‍යවලට ඇබ්බැහි වූවන් හඳුනාගෙන උපදේශන හා පුනරුත්ථාපන මධ්‍යස්ථාන වෙත යොමු කිරීම",
+            kpi: "පුනරුත්ථාපනය සඳහා යොමු කළ පුද්ගලයින් සංඛ්‍යාව",
+            timeframe: "2027 ජනවාරි - දෙසැම්බර්",
+            targetPrograms: 12,
+            targetBeneficiaries: 45,
+            estimatedBudget: 95000,
+            remarks: "සමාජ සේවා හා උපදේශන නිලධාරීන් මගින්"
+          },
+          {
+            id: "prog-3",
+            institutionId: "inst-ds-meegahakivula-2027",
+            strategyId: 4,
+            serialNo: "4.1",
+            name: "කොට්ඨාසයේ මත්ද්‍රව්‍ය අවදානම් පවුල් හා තරුණයින් පිළිබඳ ඩිජිටල් දත්ත පද්ධතියක් යාවත්කාලීන කිරීම",
+            kpi: "සකස් කළ වසම් දත්ත වාර්තා සංඛ්‍යාව",
+            timeframe: "2027 පළමු කාර්තුව",
+            targetPrograms: 4,
+            targetBeneficiaries: 350,
+            estimatedBudget: 35000,
+            remarks: "සියලුම ග්‍රාම නිලධාරී වසම් ආවරණය වන පරිදි"
+          },
+          {
+            id: "prog-4",
+            institutionId: "inst-ds-meegahakivula-2027",
+            strategyId: 5,
+            serialNo: "5.1",
+            name: "පුනරුත්ථාපනය වූවන් සහ අවදානම් පවුල් සඳහා ස්වයං රැකියා හා කෘෂිකාර්මික ජීවනෝපාය ආධාර ලබා දීම",
+            kpi: "ජීවනෝපාය ආධාර ලබා දුන් ප්‍රතිලාභීන් සංඛ්‍යාව",
+            timeframe: "2027 අප්‍රේල් - ඔක්තෝබර්",
+            targetPrograms: 6,
+            targetBeneficiaries: 60,
+            estimatedBudget: 300000,
+            remarks: "සමෘද්ධි හා කෘෂිකර්ම අංශ ඒකාබද්ධව"
+          },
+          {
+            id: "prog-5",
+            institutionId: "inst-ds-meegahakivula-2027",
+            strategyId: 7,
+            serialNo: "7.1",
+            name: "ප්‍රාදේශීය මෙහෙයුම් සභාව සහ ග්‍රාමීය මත්ද්‍රව්‍ය නිවාරණ කමිටු මාසිකව කැඳවීම",
+            kpi: "පවත්වන ලද කමිටු රැස්වීම් සංඛ්‍යාව",
+            timeframe: "2027 ජනවාරි - දෙසැම්බර්",
+            targetPrograms: 12,
+            targetBeneficiaries: 480,
+            estimatedBudget: 48000,
+            remarks: "සියලුම රාජ්‍ය ආයතන ප්‍රධානීන්ගේ සහභාගීත්වයෙන්"
+          },
+          {
+            id: "prog-6",
+            institutionId: "inst-police-kandaketiya-2027",
+            strategyId: 3,
+            serialNo: "3.1",
+            name: "විෂ මත්ද්‍රව්‍ය හා නීති විරෝධී මත්පැන් වැටලීම් සහ මාර්ග බාධක පරීක්ෂා කිරීම්",
+            kpi: "සිදු කළ විශේෂ වැටලීම් සංඛ්‍යාව",
+            timeframe: "2027 ජනවාරි - දෙසැම්බර්",
+            targetPrograms: 48,
+            targetBeneficiaries: 1500,
+            estimatedBudget: 120000,
+            remarks: "සුරාබදු දෙපාර්තමේන්තුව සමඟ ඒකාබද්ධව"
+          },
+          {
+            id: "prog-7",
+            institutionId: "inst-edu-meegahakivula-2027",
+            strategyId: 6,
+            serialNo: "6.1",
+            name: "පාසල් සිසුන්ගේ චිත්‍ර, නාට්‍ය හා කථික තරඟ හරහා මත්ද්‍රව්‍ය විරෝධී ප්‍රචාරණ වැඩසටහන්",
+            kpi: "පවත්වන ලද පාසල් සංස්කෘතික වැඩසටහන් සංඛ්‍යාව",
+            timeframe: "2027 මැයි - අගෝස්තු",
+            targetPrograms: 14,
+            targetBeneficiaries: 2200,
+            estimatedBudget: 180000,
+            remarks: "කොට්ඨාසයේ සියලු පාසල් සහභාගී කර ගනිමින්"
+          }
+        ],
+        progress: [
+          {
+            id: "mp-1",
+            programId: "prog-1",
+            year: 2027,
+            month: 1,
+            completedPrograms: 3,
+            reachedBeneficiaries: 185,
+            spentBudget: 22000,
+            status: "ක්‍රියාත්මක වෙමින් පවතී",
+            remarks: "තල්දෙන, අරාව සහ මීගහකිවුල වසම්වල සාර්ථකව පවත්වන ලදී."
+          },
+          {
+            id: "mp-2",
+            programId: "prog-1",
+            year: 2027,
+            month: 2,
+            completedPrograms: 4,
+            reachedBeneficiaries: 240,
+            spentBudget: 28500,
+            status: "ක්‍රියාත්මක වෙමින් පවතී",
+            remarks: "තරුණ සමාජ සාමාජිකයින්ගේ ඉහළ සහභාගීත්වයක් ලැබුණි."
+          },
+          {
+            id: "mp-3",
+            programId: "prog-2",
+            year: 2027,
+            month: 1,
+            completedPrograms: 2,
+            reachedBeneficiaries: 8,
+            spentBudget: 15000,
+            status: "ක්‍රියාත්මක වෙමින් පවතී",
+            remarks: "හඳුනාගත් පුද්ගලයින් 08 දෙනෙකු උපදේශනයට යොමු කෙරිණි."
+          },
+          {
+            id: "mp-4",
+            programId: "prog-5",
+            year: 2027,
+            month: 1,
+            completedPrograms: 1,
+            reachedBeneficiaries: 42,
+            spentBudget: 4000,
+            status: "සම්පූර්ණයි",
+            remarks: "ජනවාරි මස ප්‍රාදේශීය මෙහෙයුම් සභාව පවත්වන ලදී."
+          },
+          {
+            id: "mp-5",
+            programId: "prog-6",
+            year: 2027,
+            month: 1,
+            completedPrograms: 6,
+            reachedBeneficiaries: 210,
+            spentBudget: 14000,
+            status: "ක්‍රියාත්මක වෙමින් පවතී",
+            remarks: "වැටලීම් 06 ක් සිදු කර සැකකරුවන් අධිකරණයට ඉදිරිපත් කරන ලදී."
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (LOCALSTORAGE & ADMIN AUTH)
+    // =========================================================================
+    let appState = {
+      institutions: [],
+      programs: [],
+      progress: []
+    };
+
+    let selectedInstitutionIdForEntry = null;
+    let budgetChartInstance = null;
+    let isAdmin = false;
+
+    function loadAdminState() {
+      isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+      updateAdminUI();
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      document.getElementById('admin-pin-input').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+        closeAdminModal();
+        updateAdminUI();
+        refreshCurrentActiveViews();
+        showToast("Admin පිවිසුම සාර්ථකයි! දැන් ඔබට තොරතුරු වෙනස් කිරීමට හා මකා දැමීමට හැක.");
+      } else {
+        showToast("වැරදි Admin මුරපදයකි! නැවත උත්සාහ කරන්න (PIN: 1234).", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      updateAdminUI();
+      refreshCurrentActiveViews();
+      showToast("Admin පිවිසුමෙන් ඉවත් විය. දැන් සාමාන්‍ය පරිශීලක මට්ටම ක්‍රියාත්මකයි.");
+    }
+
+    function updateAdminUI() {
+      const container = document.getElementById('admin-status-container');
+      const resetBtn = document.getElementById('btn-header-reset');
+      const apLockNotice = document.getElementById('ap-lock-notice');
+      const mpLockBanner = document.getElementById('mp-lock-banner');
+
+      if (isAdmin) {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold px-3 py-1.5 rounded-lg">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
+            <span>Admin සක්‍රීයයි</span>
+            <button onclick="logoutAdmin()" title="Admin ඉවත් වන්න" class="ml-1.5 bg-red-500/80 hover:bg-red-600 text-white px-2 py-0.5 rounded text-[11px] transition">
+              ඉවත් වන්න
+            </button>
+          </div>
+        `;
+        if (resetBtn) {
+          resetBtn.classList.remove('hidden');
+          resetBtn.classList.add('flex');
+        }
+        if (apLockNotice) {
+          apLockNotice.innerHTML = `<i data-lucide="unlock" class="w-3 h-3 text-emerald-600"></i> <span class="text-emerald-700 font-semibold">Admin අවසරය සක්‍රීයයි: ඔබට ඕනෑම තොරතුරක් වෙනස් කිරීමට හා මකා දැමීමට හැක.</span>`;
+        }
+        if (mpLockBanner) {
+          mpLockBanner.className = "mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2";
+          mpLockBanner.innerHTML = `<i data-lucide="unlock" class="w-4 h-4 flex-shrink-0"></i> <span>Admin අවසරය සක්‍රීයයි: පෙර ඇතුළත් කළ මාසික ප්‍රගති දත්ත වෙනස් කිරීමට හා යාවත්කාලීන කිරීමට ඔබට අවසර ඇත.</span>`;
+        }
+      } else {
+        container.innerHTML = `
+          <button onclick="openAdminModal()" class="flex items-center gap-1.5 bg-slate-900/60 hover:bg-slate-900/80 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-lg border border-amber-400/40 shadow-sm transition">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Admin පිවිසුම</span>
+          </button>
+        `;
+        if (resetBtn) {
+          resetBtn.classList.add('hidden');
+          resetBtn.classList.remove('flex');
+        }
+        if (apLockNotice) {
+          apLockNotice.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> ඇතුළත් කළ තොරතුරු වෙනස් කිරීමට හෝ මැකීමට Admin අවසරය අවශ්‍ය වේ.`;
+        }
+        if (mpLockBanner) {
+          mpLockBanner.className = "mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2";
+          mpLockBanner.innerHTML = `<i data-lucide="lock" class="w-4 h-4 flex-shrink-0"></i> <span>සාමාන්‍ය පරිශීලකයින්ට නව මාසික ප්‍රගති දත්ත ඇතුළත් කළ හැකි නමුත්, දැනටමත් සුරකින ලද මාසික ප්‍රගති දත්ත වෙනස් කිරීමට Admin අවසරය අවශ්‍ය වේ.</span>`;
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function refreshCurrentActiveViews() {
+      if (selectedInstitutionIdForEntry) {
+        loadInstitutionToForm(selectedInstitutionIdForEntry);
+      } else {
+        loadInstitutionToForm("NEW");
+      }
+      renderActionPlanTable();
+      renderMonthlyProgressTable();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (!appState.institutions) appState.institutions = [];
+          if (!appState.programs) appState.programs = [];
+          if (!appState.progress) appState.progress = [];
+        } else {
+          appState = getInitialSampleData();
+          saveState();
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+        appState = getInitialSampleData();
+      }
+    }
+	const DEFAULT_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxp4AM00hRa2sdUsFJlRp2zbtfwFRqeQl72Ne6SyuX4SSr8iSJRFM-oBBvDrA9fSwjL/exec";
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        syncAllInstitutionDropdowns();
+        pushToGoogleSheet();
+      } catch (e) {
+        showToast("දත්ත සුරැකීමේදී දෝෂයක් ඇති විය.", "error");
+      }
+    }
+
+    // =========================================================================
+    // 3B. GOOGLE SHEETS CLOUD SYNC FUNCTIONS
+    // =========================================================================
+    function getGSheetUrl() {
+      return localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_SHEET_WEBAPP_URL;
+    }
+
+    function updateGSheetStatusUI(syncing = false) {
+      const url = getGSheetUrl();
+      const textEl = document.getElementById('gsheet-status-text');
+      const btnEl = document.getElementById('btn-gsheet-status');
+      if (!textEl || !btnEl) return;
+
+      if (!url) {
+        textEl.textContent = "Google Sheet සම්බන්ධ කරන්න";
+        btnEl.className = "flex items-center gap-1.5 bg-slate-900/50 hover:bg-slate-900/70 text-emerald-200 text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-400/40 transition";
+      } else if (syncing) {
+        textEl.textContent = "Sync වෙමින් පවතී...";
+      } else {
+        textEl.textContent = "Google Sheet සම්බන්ධයි";
+        btnEl.className = "flex items-center gap-1.5 bg-emerald-600/30 hover:bg-emerald-600/40 text-emerald-100 text-xs font-bold px-3 py-2 rounded-lg border border-emerald-300/60 transition";
+      }
+    }
+
+    function openGSheetModal() {
+      document.getElementById('apps-script-code-box').value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+      document.getElementById('gsheet-url-input').value = getGSheetUrl();
+      const m = document.getElementById('gsheet-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeGSheetModal() {
+      const m = document.getElementById('gsheet-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyAppsScriptCode() {
+      const box = document.getElementById('apps-script-code-box');
+      box.select();
+      box.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast("Google Apps Script කේතය Clipboard වෙත පිටපත් කරන ලදී!");
+    }
+
+    function saveGSheetConfig(event) {
+      event.preventDefault();
+      const url = document.getElementById('gsheet-url-input').value.trim();
+      if (!url) return;
+      localStorage.setItem(GSHEET_URL_KEY, url);
+      updateGSheetStatusUI();
+      closeGSheetModal();
+      showToast("Google Sheet සම්බන්ධතාවය සුරකින ලදී. දත්ත Sync වෙමින් පවතී...");
+      pushToGoogleSheet();
+    }
+
+    function disconnectGSheet() {
+      localStorage.removeItem(GSHEET_URL_KEY);
+      document.getElementById('gsheet-url-input').value = "";
+      updateGSheetStatusUI();
+      showToast("Google Sheet සම්බන්ධතාවය ඉවත් කරන ලදී.");
+    }
+
+    async function pushToGoogleSheet() {
+      const url = getGSheetUrl();
+      if (!url) return;
+      try {
+        updateGSheetStatusUI(true);
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(appState)
+        });
+        setTimeout(() => updateGSheetStatusUI(false), 800);
+      } catch (err) {
+        console.error("Google Sheet push error:", err);
+        updateGSheetStatusUI(false);
+      }
+    }
+
+    async function syncFromGoogleSheet(showNotification = false) {
+      const url = getGSheetUrl();
+      if (!url) {
+        if (showNotification) showToast("පළමුව Google Sheet Web App URL එක ඇතුළත් කරන්න.", "error");
+        return;
+      }
+      try {
+        updateGSheetStatusUI(true);
+        const res = await fetch(url);
+        const remoteData = await res.json();
+        if (remoteData && Array.isArray(remoteData.institutions)) {
+          appState = {
+            institutions: remoteData.institutions || [],
+            programs: remoteData.programs || [],
+            progress: remoteData.progress || []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          syncAllInstitutionDropdowns();
+          renderDashboard();
+          renderActionPlanPrintView();
+          renderMonthlyProgressTable();
+          renderReportView();
+          if (showNotification) showToast("Google Sheet වෙතින් නවතම දත්ත සාර්ථකව ලබා ගන්නා ලදී!");
+        } else if (remoteData && remoteData.status === "empty") {
+          await pushToGoogleSheet();
+          if (showNotification) showToast("දැනට පවතින දත්ත Google Sheet වෙත යවන ලදී!");
+        }
+      } catch (err) {
+        console.error("Google Sheet fetch error:", err);
+        if (showNotification) showToast("Google Sheet සමඟ සම්බන්ධ වීමට නොහැකි විය. URL එක පරීක්ෂා කරන්න.", "error");
+      } finally {
+        updateGSheetStatusUI(false);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION & UI HELPERS
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      loadAdminState();
+      updateGSheetStatusUI();
+      populateStaticDropdowns();
+      syncAllInstitutionDropdowns();
+
+      // Default select first institution in Action Plan tab if available
+      if (appState.institutions.length > 0) {
+        selectedInstitutionIdForEntry = appState.institutions[0].id;
+        loadInstitutionToForm(selectedInstitutionIdForEntry);
+      } else {
+        loadInstitutionToForm("NEW");
+      }
+
+      renderDashboard();
+      syncActionPlanPrintAgencyOptions();
+      renderActionPlanPrintView();
+      renderMonthlyProgressTable();
+      toggleReportFilters();
+      renderReportView();
+
+      if (getGSheetUrl()) {
+        syncFromGoogleSheet(false);
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    };
+
+    function populateStaticDropdowns() {
+      // Districts
+      const distSelect = document.getElementById('inst-district');
+      distSelect.innerHTML = DISTRICTS.map(d =>
+        `<option value="${d}" ${d === 'බදුල්ල' ? 'selected' : ''}>${d}</option>`
+      ).join('');
+
+      // Implementing Agencies Dropdown
+      const agencySelect = document.getElementById('inst-name');
+      agencySelect.innerHTML = `<option value="">-- ක්‍රියාත්මක ආයතනය තෝරන්න --</option>` +
+        IMPLEMENTING_AGENCIES.map(a => `<option value="${a}">${a}</option>`).join('');
+
+      // Strategies in Action Plan Form
+      const stratSelect = document.getElementById('ap-strategy-select');
+      stratSelect.innerHTML = STRATEGIES.map(s =>
+        `<option value="${s.id}">උපාය ${s.code} - ${s.name}</option>`
+      ).join('');
+
+      // Strategies filter in Monthly Progress
+      const mpStratFilter = document.getElementById('mp-strategy-filter');
+      mpStratFilter.innerHTML = `<option value="ALL">සියලුම උපාය මාර්ග (01 - 07)</option>` +
+        STRATEGIES.map(s => `<option value="${s.id}">උපාය ${s.code} - ${s.name}</option>`).join('');
+
+      // Months in Monthly Progress
+      const mpMonthSelect = document.getElementById('mp-month-select');
+      mpMonthSelect.innerHTML = MONTHS.map(m =>
+        `<option value="${m.id}">${m.id}. ${m.name}</option>`
+      ).join('');
+
+      // Months in Reports
+      const repMonthSelect = document.getElementById('rep-month-select');
+      repMonthSelect.innerHTML = `<option value="ALL">සමුච්චිත සමස්ත ප්‍රගතිය (සියලු මාස)</option>` +
+        MONTHS.map(m => `<option value="${m.id}">${m.name} මාසය පමණක්</option>`).join('');
+    }
+
+    function syncAllInstitutionDropdowns() {
+      // 1. Action Plan Existing Institution Dropdown
+      const apSelect = document.getElementById('ap-select-existing-inst');
+      const currentApVal = selectedInstitutionIdForEntry || "NEW";
+      apSelect.innerHTML = `<option value="NEW">+ නව ආයතනයක් ඇතුළත් කරන්න</option>` +
+        appState.institutions.map(i =>
+          `<option value="${i.id}">${i.name} (${i.year || 2027} - ${i.dsDivision})</option>`
+        ).join('');
+      apSelect.value = appState.institutions.some(i => i.id === currentApVal) ? currentApVal : "NEW";
+
+      // 2. Monthly Progress Institution Dropdown (filtered by selected year)
+      syncMonthlyInstitutionOptions();
+
+      // 3. Reports Institution Dropdown (filtered by selected year)
+      syncReportInstitutionOptions();
+
+      // 4. Action Plan Official Print Agency Dropdown
+      syncActionPlanPrintAgencyOptions();
+
+      // 5. DS Divisions Filter Dropdowns (Dashboard & Reports)
+      const dsSet = new Set(["මීගහකිවුල"]);
+      appState.institutions.forEach(i => {
+        if (i.dsDivision) dsSet.add(i.dsDivision.trim());
+      });
+      const dsOptions = `<option value="ALL">සියලුම කොට්ඨාස</option>` +
+        Array.from(dsSet).map(ds => `<option value="${ds}">${ds}</option>`).join('');
+
+      const dashDs = document.getElementById('dash-ds-filter');
+      const repDs = document.getElementById('rep-ds-select');
+      const prevDashDs = dashDs.value;
+      const prevRepDs = repDs.value;
+      dashDs.innerHTML = dsOptions;
+      repDs.innerHTML = dsOptions;
+      if (prevDashDs && Array.from(dsSet).includes(prevDashDs)) dashDs.value = prevDashDs;
+      if (prevRepDs && Array.from(dsSet).includes(prevRepDs)) repDs.value = prevRepDs;
+    }
+
+    function syncMonthlyInstitutionOptions() {
+      const mpYear = Number(document.getElementById('mp-year-select').value);
+      const mpSelect = document.getElementById('mp-institution-select');
+      const prevMpVal = mpSelect.value;
+      const yearInsts = appState.institutions.filter(i => Number(i.year || 2027) === mpYear);
+
+      mpSelect.innerHTML = yearInsts.length > 0
+        ? yearInsts.map(i => `<option value="${i.id}">${i.name} (${i.dsDivision})</option>`).join('')
+        : `<option value="">${mpYear} සඳහා ආයතන ඇතුළත් කර නොමැත</option>`;
+
+      if (prevMpVal && yearInsts.some(i => i.id === prevMpVal)) {
+        mpSelect.value = prevMpVal;
+      }
+    }
+
+    function syncReportInstitutionOptions() {
+      const repYear = Number(document.getElementById('rep-year-select').value);
+      const repInstSelect = document.getElementById('rep-inst-select');
+      const prevRepInstVal = repInstSelect.value;
+      const yearInsts = appState.institutions.filter(i => Number(i.year || 2027) === repYear);
+
+      repInstSelect.innerHTML = yearInsts.length > 0
+        ? yearInsts.map(i => `<option value="${i.id}">${i.name} (${i.dsDivision})</option>`).join('')
+        : `<option value="">${repYear} සඳහා ආයතන නොමැත</option>`;
+
+      if (prevRepInstVal && yearInsts.some(i => i.id === prevRepInstVal)) {
+        repInstSelect.value = prevRepInstVal;
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active', 'border-emerald-400', 'text-white', 'bg-white/10', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-blue-100', 'font-medium');
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('active', 'border-emerald-400', 'text-white', 'bg-white/10', 'font-semibold');
+      activeBtn.classList.remove('border-transparent', 'text-blue-100', 'font-medium');
+
+      // Refresh view data
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'action-plan') renderActionPlanTable();
+      if (tabName === 'action-plan-print') {
+        syncActionPlanPrintAgencyOptions();
+        renderActionPlanPrintView();
+      }
+      if (tabName === 'monthly-progress') {
+        syncMonthlyInstitutionOptions();
+        renderMonthlyProgressTable();
+      }
+      if (tabName === 'reports') {
+        syncReportInstitutionOptions();
+        renderReportView();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === "error" ? "bg-red-700 border-red-500" : "bg-slate-900 border-emerald-500";
+      const iconName = type === "error" ? "alert-circle" : "check-circle-2";
+      const iconColor = type === "error" ? "text-red-300" : "text-emerald-400";
+
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl border-l-4 flex items-center gap-3 text-xs sm:text-sm font-medium max-w-md transition-all duration-300`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} flex-shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function formatCurrency(num) {
+      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getStrategyById(id) {
+      return STRATEGIES.find(s => s.id === Number(id)) || STRATEGIES[0];
+    }
+
+    // =========================================================================
+    // 5. TAB 1: DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const dsFilter = document.getElementById('dash-ds-filter').value;
+      const yearFilter = Number(document.getElementById('dash-year-filter').value);
+
+      const filteredInsts = appState.institutions.filter(i =>
+        Number(i.year || 2027) === yearFilter &&
+        (dsFilter === 'ALL' || i.dsDivision.trim() === dsFilter)
+      );
+
+      const instIds = new Set(filteredInsts.map(i => i.id));
+      const filteredPrograms = appState.programs.filter(p => instIds.has(p.institutionId));
+      const progIds = new Set(filteredPrograms.map(p => p.id));
+      const filteredProgress = appState.progress.filter(pr =>
+        progIds.has(pr.programId) && Number(pr.year) === yearFilter
+      );
+
+      // Calculate Totals
+      const totalInstitutions = filteredInsts.length;
+      const totalPlannedPrograms = filteredPrograms.reduce((sum, p) => sum + Number(p.targetPrograms || 0), 0);
+      const totalCompletedPrograms = filteredProgress.reduce((sum, pr) => sum + Number(pr.completedPrograms || 0), 0);
+      const totalTargetBeneficiaries = filteredPrograms.reduce((sum, p) => sum + Number(p.targetBeneficiaries || 0), 0);
+      const totalReachedBeneficiaries = filteredProgress.reduce((sum, pr) => sum + Number(pr.reachedBeneficiaries || 0), 0);
+      const totalEstimatedBudget = filteredPrograms.reduce((sum, p) => sum + Number(p.estimatedBudget || 0), 0);
+      const totalSpentBudget = filteredProgress.reduce((sum, pr) => sum + Number(pr.spentBudget || 0), 0);
+
+      const overallProgressPct = totalPlannedPrograms > 0
+        ? Math.min(100, Math.round((totalCompletedPrograms / totalPlannedPrograms) * 100))
+        : 0;
+
+      // Render KPI Cards
+      const kpiContainer = document.getElementById('dashboard-kpis');
+      kpiContainer.innerHTML = `
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">සහභාගී වන ආයතන</p>
+            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">${formatNumber(totalInstitutions)}</h3>
+            <p class="text-xs text-teal-600 font-medium mt-1.5">ක්‍රියාත්මක ව්‍යාපෘති අයිතම: ${filteredPrograms.length}</p>
+          </div>
+          <div class="bg-blue-50 text-blue-700 p-3 rounded-xl">
+            <i data-lucide="building-2" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">වැඩසටහන් ප්‍රගතිය</p>
+            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">
+              ${formatNumber(totalCompletedPrograms)} <span class="text-sm font-medium text-slate-400">/ ${formatNumber(totalPlannedPrograms)}</span>
+            </h3>
+            <div class="w-32 bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div class="bg-emerald-600 h-full rounded-full" style="width: ${overallProgressPct}%"></div>
+            </div>
+            <p class="text-xs text-emerald-700 font-semibold mt-1">${overallProgressPct}% සම්පූර්ණයි</p>
+          </div>
+          <div class="bg-emerald-50 text-emerald-700 p-3 rounded-xl">
+            <i data-lucide="check-square" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">ප්‍රතිලාභීන් සංඛ්‍යාව</p>
+            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">${formatNumber(totalReachedBeneficiaries)}</h3>
+            <p class="text-xs text-slate-500 mt-1.5">වාර්ෂික ඉලක්කය: <strong class="text-slate-700">${formatNumber(totalTargetBeneficiaries)}</strong></p>
+          </div>
+          <div class="bg-amber-50 text-amber-600 p-3 rounded-xl">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">මූල්‍ය ප්‍රගතිය (වැය කළ)</p>
+            <h3 class="text-xl font-extrabold text-slate-800 mt-1">රු. ${formatNumber(totalSpentBudget)}</h3>
+            <p class="text-xs text-slate-500 mt-1.5">ඇස්තමේන්තුව: <strong class="text-slate-700">රු. ${formatNumber(totalEstimatedBudget)}</strong></p>
+          </div>
+          <div class="bg-purple-50 text-purple-700 p-3 rounded-xl">
+            <i data-lucide="banknote" class="w-6 h-6"></i>
+          </div>
+        </div>
+      `;
+
+      // Render 7 Strategies Progress Bars
+      const stratBarsContainer = document.getElementById('dashboard-strategy-bars');
+      stratBarsContainer.innerHTML = STRATEGIES.map(strat => {
+        const sProgs = filteredPrograms.filter(p => Number(p.strategyId) === strat.id);
+        const sProgIds = new Set(sProgs.map(p => p.id));
+        const sTarget = sProgs.reduce((sum, p) => sum + Number(p.targetPrograms || 0), 0);
+        const sDone = filteredProgress
+          .filter(pr => sProgIds.has(pr.programId))
+          .reduce((sum, pr) => sum + Number(pr.completedPrograms || 0), 0);
+        const pct = sTarget > 0 ? Math.min(100, Math.round((sDone / sTarget) * 100)) : 0;
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-slate-700">${strat.code}. ${strat.name}</span>
+              <span class="font-semibold text-slate-600">${sDone} / ${sTarget} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div class="${strat.bar} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Budget Chart
+      renderBudgetChart(totalEstimatedBudget, totalSpentBudget);
+      const remainingBudget = Math.max(0, totalEstimatedBudget - totalSpentBudget);
+      document.getElementById('budget-summary-footer').innerHTML = `
+        <span>වැය කළ: <strong class="text-teal-700">රු. ${formatNumber(totalSpentBudget)}</strong></span>
+        <span>ඉතිරි ප්‍රතිපාදන: <strong class="text-slate-800">රු. ${formatNumber(remainingBudget)}</strong></span>
+      `;
+
+      // Render Institutions Table
+      const tbody = document.getElementById('dashboard-institutions-tbody');
+      if (filteredInsts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">${yearFilter} වර්ෂය සඳහා තවමත් ආයතන දත්ත ඇතුළත් කර නොමැත.</td></tr>`;
+      } else {
+        tbody.innerHTML = filteredInsts.map(inst => {
+          const iProgs = filteredPrograms.filter(p => p.institutionId === inst.id);
+          const iProgIds = new Set(iProgs.map(p => p.id));
+          const iEntries = filteredProgress.filter(pr => iProgIds.has(pr.programId));
+
+          const planned = iProgs.reduce((s, p) => s + Number(p.targetPrograms || 0), 0);
+          const done = iEntries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+          const tBen = iProgs.reduce((s, p) => s + Number(p.targetBeneficiaries || 0), 0);
+          const rBen = iEntries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+          const estBud = iProgs.reduce((s, p) => s + Number(p.estimatedBudget || 0), 0);
+          const pct = planned > 0 ? Math.min(100, Math.round((done / planned) * 100)) : 0;
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-800">
+                ${inst.name}
+                <span class="ml-1.5 text-[11px] font-semibold bg-blue-50 text-blue-800 px-2 py-0.5 rounded border border-blue-200">${inst.year || 2027}</span>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-600">${inst.district} / <strong>${inst.dsDivision}</strong></td>
+              <td class="py-3.5 px-4 text-center font-semibold">${formatNumber(planned)}</td>
+              <td class="py-3.5 px-4 text-center font-bold text-emerald-700">${formatNumber(done)}</td>
+              <td class="py-3.5 px-4 text-center text-xs">${formatNumber(rBen)} / <span class="text-slate-500">${formatNumber(tBen)}</span></td>
+              <td class="py-3.5 px-4 text-right font-semibold">${formatCurrency(estBud)}</td>
+              <td class="py-3.5 px-4 text-center">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${pct >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${pct}%
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBudgetChart(estimated, spent) {
+      const ctx = document.getElementById('budgetChart').getContext('2d');
+      if (budgetChartInstance) {
+        budgetChartInstance.destroy();
+      }
+      const remaining = Math.max(0, estimated - spent);
+      budgetChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['වැය කළ මුදල (රු.)', 'ඉතිරි ඇස්තමේන්තු මුදල (රු.)'],
+          datasets: [{
+            data: estimated === 0 && spent === 0 ? [0, 1] : [spent, remaining],
+            backgroundColor: ['#0d9488', '#e2e8f0'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { family: "'Noto Sans Sinhala', sans-serif", size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. TAB 2: ACTION PLAN ENTRY (INSTITUTION & 7 STRATEGIES)
+    // =========================================================================
+    function onAgencyOrYearSelectChange() {
+      const agencyName = document.getElementById('inst-name').value;
+      const selectedYear = Number(document.getElementById('inst-year').value);
+      if (!agencyName) return;
+
+      // Check if this agency already has a saved plan for the selected year
+      const existing = appState.institutions.find(
+        i => i.name.trim() === agencyName.trim() && Number(i.year || 2027) === selectedYear
+      );
+
+      if (existing) {
+        loadInstitutionToForm(existing.id);
+        showToast(`"${agencyName}" (${selectedYear}) සඳහා දැනටමත් ඇතුළත් කර ඇති සැලැස්ම පූරණය කරන ලදී.`);
+      } else {
+        // Prepare new entry with selected agency name & year preserved
+        selectedInstitutionIdForEntry = null;
+        document.getElementById('inst-id').value = "";
+        document.getElementById('inst-name').value = agencyName;
+        document.getElementById('inst-year').value = String(selectedYear);
+        document.getElementById('inst-vision').value = "";
+        document.getElementById('inst-objective').value = "";
+        document.getElementById('inst-risk-zones').value = "";
+        document.getElementById('ap-select-existing-inst').value = "NEW";
+
+        const delBtn = document.getElementById('btn-delete-inst');
+        delBtn.classList.add('hidden');
+        delBtn.classList.remove('inline-flex');
+        const saveBtn = document.getElementById('btn-save-inst');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        document.getElementById('btn-save-inst-text').textContent = `${selectedYear} සඳහා නව සැලැස්ම සුරකින්න`;
+        document.getElementById('active-inst-badge').textContent = "පළමුව ඉහත ආයතනික තොරතුරු සුරකින්න";
+        resetProgramForm();
+        renderActionPlanTable();
+      }
+    }
+
+    function loadInstitutionToForm(instId) {
+      const delBtn = document.getElementById('btn-delete-inst');
+      const saveBtn = document.getElementById('btn-save-inst');
+      const saveBtnText = document.getElementById('btn-save-inst-text');
+
+      if (instId === "NEW" || !instId) {
+        selectedInstitutionIdForEntry = null;
+        document.getElementById('inst-id').value = "";
+        document.getElementById('inst-district').value = "බදුල්ල";
+        document.getElementById('inst-ds-division').value = "මීගහකිවුල";
+        document.getElementById('inst-name').value = "";
+        document.getElementById('inst-year').value = "2027";
+        document.getElementById('inst-vision').value = "";
+        document.getElementById('inst-objective').value = "";
+        document.getElementById('inst-risk-zones').value = "";
+
+        delBtn.classList.add('hidden');
+        delBtn.classList.remove('inline-flex');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        saveBtnText.textContent = "නව ආයතනය සුරකින්න";
+        document.getElementById('active-inst-badge').textContent = "පළමුව ඉහත ආයතනික තොරතුරු සුරකින්න";
+      } else {
+        const inst = appState.institutions.find(i => i.id === instId);
+        if (!inst) return;
+
+        selectedInstitutionIdForEntry = inst.id;
+        document.getElementById('inst-id').value = inst.id;
+        document.getElementById('inst-district').value = inst.district;
+        document.getElementById('inst-ds-division').value = inst.dsDivision;
+
+        // Ensure the option exists in the dropdown even if loaded from an older backup
+        const instNameSelect = document.getElementById('inst-name');
+        if (!Array.from(instNameSelect.options).some(opt => opt.value === inst.name)) {
+          const opt = document.createElement('option');
+          opt.value = inst.name;
+          opt.textContent = inst.name;
+          instNameSelect.appendChild(opt);
+        }
+        instNameSelect.value = inst.name;
+        document.getElementById('inst-year').value = String(inst.year || 2027);
+
+        document.getElementById('inst-vision').value = inst.vision;
+        document.getElementById('inst-objective').value = inst.objective;
+        document.getElementById('inst-risk-zones').value = inst.riskZones;
+
+        if (isAdmin) {
+          delBtn.classList.remove('hidden');
+          delBtn.classList.add('inline-flex');
+          saveBtn.disabled = false;
+          saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          saveBtnText.textContent = "ආයතනික තොරතුරු යාවත්කාලීන කරන්න";
+        } else {
+          delBtn.classList.add('hidden');
+          delBtn.classList.remove('inline-flex');
+          saveBtn.disabled = true;
+          saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          saveBtnText.textContent = "යාවත්කාලීන කිරීමට Admin පිවිසෙන්න";
+        }
+        document.getElementById('active-inst-badge').textContent = `${inst.name} (${inst.year || 2027})`;
+      }
+
+      resetProgramForm();
+      renderActionPlanTable();
+    }
+
+    function saveInstitutionProfile(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('inst-id').value;
+      if (id && !isAdmin) {
+        showToast("ඇතුළත් කළ ආයතනික තොරතුරු වෙනස් කිරීමට Admin අවසරය අවශ්‍ය වේ.", "error");
+        return;
+      }
+      const district = document.getElementById('inst-district').value.trim();
+      const dsDivision = document.getElementById('inst-ds-division').value.trim();
+      const name = document.getElementById('inst-name').value.trim();
+      const year = Number(document.getElementById('inst-year').value);
+      const vision = document.getElementById('inst-vision').value.trim();
+      const objective = document.getElementById('inst-objective').value.trim();
+      const riskZones = document.getElementById('inst-risk-zones').value.trim();
+
+      if (!name) {
+        showToast("කරුණාකර ක්‍රියාත්මක ආයතනය තෝරන්න.", "error");
+        return;
+      }
+
+      if (id) {
+        const idx = appState.institutions.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          appState.institutions[idx] = { id, district, dsDivision, name, year, vision, objective, riskZones };
+          saveState();
+          document.getElementById('active-inst-badge').textContent = `${name} (${year})`;
+          showToast("ආයතනික තොරතුරු සාර්ථකව යාවත්කාලීන කරන ලදී.");
+        }
+      } else {
+        const duplicate = appState.institutions.find(
+          i => i.name.trim() === name && Number(i.year || 2027) === year
+        );
+        if (duplicate) {
+          loadInstitutionToForm(duplicate.id);
+          showToast(`"${name}" (${year}) දැනටමත් පද්ධතියේ ඇතුළත් කර ඇත.`, "error");
+          return;
+        }
+        const newId = "inst-" + Date.now();
+        appState.institutions.push({ id: newId, district, dsDivision, name, year, vision, objective, riskZones });
+        saveState();
+        loadInstitutionToForm(newId);
+        document.getElementById('ap-select-existing-inst').value = newId;
+        showToast(`"${name}" (${year}) පද්ධතියට සාර්ථකව ඇතුළත් කරන ලදී.`);
+      }
+    }
+
+    function deleteCurrentInstitution() {
+      if (!isAdmin) {
+        showToast("ආයතනික තොරතුරු මකා දැමීමට Admin අවසරය අවශ්‍ය වේ.", "error");
+        return;
+      }
+      const id = document.getElementById('inst-id').value;
+      if (!id) return;
+
+      const progIdsToRemove = new Set(appState.programs.filter(p => p.institutionId === id).map(p => p.id));
+      appState.institutions = appState.institutions.filter(i => i.id !== id);
+      appState.programs = appState.programs.filter(p => p.institutionId !== id);
+      appState.progress = appState.progress.filter(pr => !progIdsToRemove.has(pr.programId));
+
+      saveState();
+      loadInstitutionToForm("NEW");
+      showToast("තෝරාගත් ආයතනය සහ ඊට අදාළ වැඩසටහන් ඉවත් කරන ලදී.");
+    }
+
+    function onStrategyChange() {
+      resetProgramForm();
+      renderActionPlanTable();
+    }
+
+    function resetProgramForm() {
+      document.getElementById('prog-id').value = "";
+      document.getElementById('prog-serial').value = "";
+      document.getElementById('prog-name').value = "";
+      document.getElementById('prog-kpi').value = "";
+      document.getElementById('prog-timeframe').value = "";
+      document.getElementById('prog-target-count').value = "";
+      document.getElementById('prog-beneficiaries').value = "";
+      document.getElementById('prog-budget').value = "";
+      document.getElementById('prog-remarks').value = "";
+
+      document.getElementById('prog-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-teal-600"></i> නව වැඩසටහනක් / ව්‍යාපෘතියක් එක් කරන්න`;
+      document.getElementById('btn-save-prog-text').textContent = "වැඩසටහන ලැයිස්තුවට එක් කරන්න";
+      document.getElementById('btn-cancel-edit-prog').classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveProgramItem(event) {
+      event.preventDefault();
+
+      if (!selectedInstitutionIdForEntry) {
+        showToast("කරුණාකර පළමුව ඉහත 'ආයතනික මූලික තොරතුරු' සුරකින්න හෝ ආයතනයක් තෝරන්න.", "error");
+        return;
+      }
+
+      const progId = document.getElementById('prog-id').value;
+      if (progId && !isAdmin) {
+        showToast("ඇතුළත් කළ වැඩසටහන් වෙනස් කිරීමට Admin අවසරය අවශ්‍ය වේ.", "error");
+        return;
+      }
+      const strategyId = Number(document.getElementById('ap-strategy-select').value);
+      const serialNo = document.getElementById('prog-serial').value.trim();
+      const name = document.getElementById('prog-name').value.trim();
+      const kpi = document.getElementById('prog-kpi').value.trim();
+      const timeframe = document.getElementById('prog-timeframe').value.trim();
+      const targetPrograms = Number(document.getElementById('prog-target-count').value);
+      const targetBeneficiaries = Number(document.getElementById('prog-beneficiaries').value);
+      const estimatedBudget = Number(document.getElementById('prog-budget').value);
+      const remarks = document.getElementById('prog-remarks').value.trim();
+
+      if (progId) {
+        const idx = appState.programs.findIndex(p => p.id === progId);
+        if (idx !== -1) {
+          appState.programs[idx] = {
+            ...appState.programs[idx],
+            strategyId, serialNo, name, kpi, timeframe,
+            targetPrograms, targetBeneficiaries, estimatedBudget, remarks
+          };
+          showToast("වැඩසටහන් තොරතුරු යාවත්කාලීන කරන ලදී.");
+        }
+      } else {
+        appState.programs.push({
+          id: "prog-" + Date.now(),
+          institutionId: selectedInstitutionIdForEntry,
+          strategyId, serialNo, name, kpi, timeframe,
+          targetPrograms, targetBeneficiaries, estimatedBudget, remarks
+        });
+        showToast("නව වැඩසටහන ක්‍රියාත්මක සැලැස්මට එක් කරන ලදී.");
+      }
+
+      saveState();
+      resetProgramForm();
+      renderActionPlanTable();
+    }
+
+    function editProgramItem(progId) {
+      if (!isAdmin) {
+        showToast("වැඩසටහන් සංස්කරණය කිරීමට Admin පිවිසුම අවශ්‍ය වේ.", "error");
+        return;
+      }
+      const prog = appState.programs.find(p => p.id === progId);
+      if (!prog) return;
+
+      document.getElementById('ap-strategy-select').value = prog.strategyId;
+      document.getElementById('prog-id').value = prog.id;
+      document.getElementById('prog-serial').value = prog.serialNo;
+      document.getElementById('prog-name').value = prog.name;
+      document.getElementById('prog-kpi').value = prog.kpi;
+      document.getElementById('prog-timeframe').value = prog.timeframe;
+      document.getElementById('prog-target-count').value = prog.targetPrograms;
+      document.getElementById('prog-beneficiaries').value = prog.targetBeneficiaries;
+      document.getElementById('prog-budget').value = prog.estimatedBudget;
+      document.getElementById('prog-remarks').value = prog.remarks || "";
+
+      document.getElementById('prog-form-title').innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i> වැඩසටහන් තොරතුරු සංස්කරණය කරන්න (${prog.serialNo})`;
+      document.getElementById('btn-save-prog-text').textContent = "වෙනස්කම් සුරකින්න";
+      document.getElementById('btn-cancel-edit-prog').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById('program-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteProgramItem(progId) {
+      if (!isAdmin) {
+        showToast("වැඩසටහන් මකා දැමීමට Admin පිවිසුම අවශ්‍ය වේ.", "error");
+        return;
+      }
+      appState.programs = appState.programs.filter(p => p.id !== progId);
+      appState.progress = appState.progress.filter(pr => pr.programId !== progId);
+      saveState();
+      renderActionPlanTable();
+      showToast("වැඩසටහන ඉවත් කරන ලදී.");
+    }
+
+    function renderActionPlanTable() {
+      const tbody = document.getElementById('action-plan-tbody');
+      const heading = document.getElementById('strategy-table-heading');
+      const selectedStrategyId = Number(document.getElementById('ap-strategy-select').value);
+      const showAll = document.getElementById('show-all-strategies-toggle').checked;
+      const strat = getStrategyById(selectedStrategyId);
+
+      if (!selectedInstitutionIdForEntry) {
+        heading.textContent = "වැඩසටහන් ලැයිස්තුව (පළමුව ආයතනයක් තෝරන්න)";
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">ඉහතින් ආයතනයක් තෝරා හෝ අලුතින් ඇතුළත් කර සුරකින්න.</td></tr>`;
+        return;
+      }
+
+      heading.textContent = showAll
+        ? "මෙම ආයතනයේ සියලුම උපාය මාර්ග 07 යටතේ ඇතුළත් කළ වැඩසටහන්"
+        : `උපාය ${strat.code} - ${strat.name} යටතේ ඇතුළත් කළ වැඩසටහන්`;
+
+      let items = appState.programs.filter(p => p.institutionId === selectedInstitutionIdForEntry);
+      if (!showAll) {
+        items = items.filter(p => Number(p.strategyId) === selectedStrategyId);
+      }
+
+      items.sort((a, b) => Number(a.strategyId) - Number(b.strategyId) || a.serialNo.localeCompare(b.serialNo));
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">මෙම උපාය මාර්ගය යටතේ තවමත් වැඩසටහන් ඇතුළත් කර නොමැත.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(p => {
+        const s = getStrategyById(p.strategyId);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${p.serialNo}</td>
+            <td class="py-2.5 px-3">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold border ${s.badge}">
+                ${s.code}. ${s.name}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800">${p.name}</td>
+            <td class="py-2.5 px-3 text-slate-600 text-xs">${p.kpi}</td>
+            <td class="py-2.5 px-3 text-slate-600 text-xs whitespace-nowrap">${p.timeframe}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-800">${formatNumber(p.targetPrograms)}</td>
+            <td class="py-2.5 px-3 text-center text-slate-700">${formatNumber(p.targetBeneficiaries)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-800 whitespace-nowrap">${formatCurrency(p.estimatedBudget)}</td>
+            <td class="py-2.5 px-3 text-slate-500 text-xs">${p.remarks || '-'}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              ${isAdmin ? `
+                <button onclick="editProgramItem('${p.id}')" title="සංස්කරණය" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                  <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteProgramItem('${p.id}')" title="මකන්න" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : `
+                <span title="වෙනස් කිරීමට Admin පිවිසෙන්න" class="inline-flex items-center gap-1 text-[11px] text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                  <i data-lucide="lock" class="w-3 h-3"></i> අගුළු දමා ඇත
+                </span>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6B. TAB 3: OFFICIAL ACTION PLAN PRINT RENDERER (LANDSCAPE A4)
+    // =========================================================================
+    function syncActionPlanPrintAgencyOptions() {
+      const year = Number(document.getElementById('app-print-year').value);
+      const agencySelect = document.getElementById('app-print-agency');
+      const prevVal = agencySelect.value;
+
+      const yearInsts = appState.institutions.filter(i => Number(i.year || 2027) === year);
+
+      let optionsHtml = `<option value="CONSOLIDATED">සියලුම ආයතන - ඒකාබද්ධ සැලැස්ම (${year})</option>`;
+      optionsHtml += yearInsts.map(i =>
+        `<option value="${i.id}">${i.name} (${i.dsDivision})</option>`
+      ).join('');
+
+      agencySelect.innerHTML = optionsHtml;
+      if (prevVal && (prevVal === 'CONSOLIDATED' || yearInsts.some(i => i.id === prevVal))) {
+        agencySelect.value = prevVal;
+      }
+    }
+
+    function renderActionPlanPrintView() {
+      const year = Number(document.getElementById('app-print-year').value);
+      const selectedTarget = document.getElementById('app-print-agency').value;
+      const signDate = document.getElementById('app-print-date').value || "2026.11................";
+      const container = document.getElementById('printable-action-plan-sheet');
+
+      const yearInsts = appState.institutions.filter(i => Number(i.year || 2027) === year);
+
+      let district = "බදුල්ල";
+      let dsDivision = "මීගහකිවුල";
+      let agencyName = "ප්‍රාදේශීය සම්බන්ධීකරණ කමිටුව / සියලුම ක්‍රියාත්මක ආයතන";
+      let vision = "විෂ මත්ද්‍රව්‍යයෙන් තොර සුරක්ෂිත, සෞභාග්‍යමත් මීගහකිවුල ප්‍රාදේශීය ලේකම් කොට්ඨාසයක් බිහි කිරීම.";
+      let objective = "රාජ්‍ය හා ප්‍රජා සංවිධාන ඒකාබද්ධ කරමින් මත්ද්‍රව්‍ය නිවාරණය, ප්‍රතිකාර, නීතිය ක්‍රියාත්මක කිරීම සහ ජීවනෝපාය සංවර්ධනය තුළින් මත්ද්‍රව්‍ය රටින් තුරන් කිරීම.";
+      let riskZones = "මීගහකිවුල ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ හඳුනාගත් අවදානම් ග්‍රාම නිලධාරී වසම් සහ ඉලක්කගත කලාප.";
+      let targetPrograms = [];
+
+      if (selectedTarget === 'CONSOLIDATED') {
+        const instIds = new Set(yearInsts.map(i => i.id));
+        targetPrograms = appState.programs.filter(p => instIds.has(p.institutionId));
+        if (yearInsts.length > 0) {
+          district = yearInsts[0].district || "බදුල්ල";
+          dsDivision = yearInsts[0].dsDivision || "මීගහකිවුල";
+        }
+      } else {
+        const inst = yearInsts.find(i => i.id === selectedTarget);
+        if (inst) {
+          district = inst.district;
+          dsDivision = inst.dsDivision;
+          agencyName = inst.name;
+          vision = inst.vision;
+          objective = inst.objective;
+          riskZones = inst.riskZones;
+          targetPrograms = appState.programs.filter(p => p.institutionId === inst.id);
+        }
+      }
+
+      // Build each of the 7 strategy blocks matching the uploaded official images
+      const strategiesHtml = STRATEGIES.map(strat => {
+        const stratProgs = targetPrograms.filter(p => Number(p.strategyId) === strat.id);
+        stratProgs.sort((a, b) => a.serialNo.localeCompare(b.serialNo));
+
+        let rowsHtml = "";
+        if (stratProgs.length > 0) {
+          rowsHtml = stratProgs.map((p, idx) => {
+            const inst = appState.institutions.find(i => i.id === p.institutionId);
+            const agencyTag = selectedTarget === 'CONSOLIDATED' && inst
+              ? `<div class="text-[10px] font-semibold text-slate-600 mt-0.5">[${inst.name}]</div>`
+              : '';
+            return `
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top">${p.serialNo || (idx + 1)}</td>
+                <td class="border border-black px-2 py-1.5 align-top">${p.name}${agencyTag}</td>
+                <td class="border border-black px-2 py-1.5 align-top">${p.kpi}</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top">${p.timeframe}</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top">${formatNumber(p.targetPrograms)}</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top">${formatNumber(p.targetBeneficiaries)}</td>
+                <td class="border border-black px-2 py-1.5 text-right align-top">${formatCurrency(p.estimatedBudget)}</td>
+                <td class="border border-black px-2 py-1.5 align-top">${p.remarks || ''}</td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          // Render 2 clean blank rows when no programs are entered, matching the official blank template
+          rowsHtml = `
+            <tr>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+              <td class="border border-black px-2 py-3.5">&nbsp;</td>
+            </tr>
+          `;
+        }
+
+        return `
+          <div class="strategy-print-block mt-4">
+            <h4 class="text-xs sm:text-sm font-bold text-black mb-1.5">${strat.printTitle}</h4>
+            <table class="w-full border-collapse border border-black text-xs text-black">
+              <thead>
+                <tr class="bg-slate-100 font-bold text-center">
+                  <th class="border border-black px-1.5 py-1.5 w-[5%]">අ.අ</th>
+                  <th class="border border-black px-2 py-1.5 w-[25%]">වැඩසටහන / ව්‍යාපෘතිය</th>
+                  <th class="border border-black px-2 py-1.5 w-[16%]">කාර්ය සාධන දර්ශකය</th>
+                  <th class="border border-black px-2 py-1.5 w-[12%]">කාල රාමුව (${year})</th>
+                  <th class="border border-black px-1.5 py-1.5 w-[10%]">වැඩසටහන් හා ව්‍යාපෘති සංඛ්‍යාව</th>
+                  <th class="border border-black px-1.5 py-1.5 w-[10%]">ප්‍රතිලාභීන් සංඛ්‍යාව</th>
+                  <th class="border border-black px-2 py-1.5 w-[12%]">ප්‍රතිපාදන / ඇස්තමේන්තු මුදල</th>
+                  <th class="border border-black px-2 py-1.5 w-[10%]">වෙනත්</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- Top Centered & Underlined Official Header -->
+        <div class="text-center mb-5">
+          <h2 class="text-base sm:text-lg font-bold text-black underline underline-offset-4">
+            “රටම එකට” විෂ මත්ද්‍රව්‍ය රටින් තුරන් කිරීමේ ජාතික වැඩසටහන
+          </h2>
+          <h3 class="text-sm sm:text-base font-bold text-black underline underline-offset-4 mt-1">
+            ${year} ඒකාබද්ධ ක්‍රියාත්මක සැලැස්ම
+          </h3>
+        </div>
+
+        <!-- Basic Institutional Info Lines -->
+        <div class="text-xs sm:text-sm space-y-1.5 mb-4 text-black">
+          <div><span class="font-bold">දිස්ත්‍රික්කය :-</span> ${district}</div>
+          <div><span class="font-bold">ප්‍රාදේශීය ලේකම් කොට්ඨාසය :-</span> ${dsDivision}</div>
+          <div><span class="font-bold">ක්‍රියාත්මක ආයතනය :-</span> ${agencyName}</div>
+        </div>
+
+        <!-- Numbered Sections 1 to 4 -->
+        <div class="text-xs sm:text-sm space-y-2 mb-4 text-black">
+          <div><span class="font-bold">1. දැක්ම :-</span> ${vision}</div>
+          <div><span class="font-bold">2. අරමුණ :-</span> ${objective}</div>
+          <div><span class="font-bold">3. ප්‍රධාන අවදානම් හා ඉලක්කගත කලාප :-</span> ${riskZones}</div>
+          <div class="pt-1"><span class="font-bold">4. ප්‍රධාන උපාය මාර්ග 07 යටතේ ${year} ක්‍රියාකාරී සැලැස්ම :-</span></div>
+        </div>
+
+        <!-- 7 Strategies Tables -->
+        <div class="space-y-4">
+          ${strategiesHtml}
+        </div>
+
+        <!-- Section 5 & Official Approval Signatures (Matching Second Image) -->
+        <div class="mt-6 pt-2 text-xs sm:text-sm text-black strategy-print-block">
+          <div class="font-bold mb-10">5. ප්‍රගති සමාලෝචනය සහ වාර්තාකරණය</div>
+
+          <div class="grid grid-cols-2 gap-12 pt-4">
+            <!-- Left Signature -->
+            <div class="space-y-1">
+              <div class="font-bold mb-6">සකස් කළේ:</div>
+              <div>.................................................................</div>
+              <div class="font-semibold">ප්‍රාදේශීය ලේකම්</div>
+              <div>(ප්‍රාදේශීය මෙහෙයුම් සභාවේ ලේකම්)</div>
+              <div class="pt-1">දිනය: ${signDate}</div>
+            </div>
+
+            <!-- Right Signature -->
+            <div class="space-y-1">
+              <div class="font-bold mb-6">අනුමත කළේ:</div>
+              <div>.................................................................</div>
+              <div class="font-semibold">ප්‍රාදේශීය සම්බන්ධීකරණ කමිටු සභාපති</div>
+              <div>(ප්‍රාදේශීය මෙහෙයුම් සභාවේ සභාපති)</div>
+              <div class="pt-1">දිනය: ${signDate}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TAB 4: MONTHLY PROGRESS SUBMISSION
+    // =========================================================================
+    function renderMonthlyProgressTable() {
+      const instId = document.getElementById('mp-institution-select').value;
+      const year = Number(document.getElementById('mp-year-select').value);
+      const month = Number(document.getElementById('mp-month-select').value);
+      const stratFilter = document.getElementById('mp-strategy-filter').value;
+      const tbody = document.getElementById('monthly-progress-tbody');
+      const banner = document.getElementById('mp-inst-info-banner');
+
+      const inst = appState.institutions.find(i => i.id === instId);
+      if (!inst) {
+        banner.innerHTML = `<span class="text-slate-600">${year} වර්ෂය සඳහා ක්‍රියාත්මක සැලසුම් ඇතුළත් කර නොමැත.</span>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">පළමුව 2 වන පියවරෙන් ${year} වර්ෂය සඳහා ආයතනයක් සහ වැඩසටහන් ඇතුළත් කරන්න.</td></tr>`;
+        return;
+      }
+
+      const monthObj = MONTHS.find(m => m.id === month);
+      banner.innerHTML = `
+        <div>
+          <span class="font-bold text-blue-950">${inst.name}</span>
+          <span class="text-slate-600 ml-2">(${inst.district} දිස්ත්‍රික්කය - ${inst.dsDivision} ප්‍රා.ලේ. කොට්ඨාසය)</span>
+        </div>
+        <div class="bg-indigo-100 text-indigo-900 font-bold px-3 py-1 rounded-md">
+          වාර්තා කරන කාලය: ${year} ${monthObj ? monthObj.name : ''}
+        </div>
+      `;
+
+      let programs = appState.programs.filter(p => p.institutionId === inst.id);
+      if (stratFilter !== "ALL") {
+        programs = programs.filter(p => Number(p.strategyId) === Number(stratFilter));
+      }
+
+      programs.sort((a, b) => Number(a.strategyId) - Number(b.strategyId) || a.serialNo.localeCompare(b.serialNo));
+
+      if (programs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">තෝරාගත් පෙරහනට අදාළව වැඩසටහන් හමු නොවීය.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = programs.map(p => {
+        const strat = getStrategyById(p.strategyId);
+
+        // Cumulative progress across all months in selected year
+        const allYearEntries = appState.progress.filter(pr => pr.programId === p.id && Number(pr.year) === year);
+        const cumPrograms = allYearEntries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+        const cumBeneficiaries = allYearEntries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+        const cumSpent = allYearEntries.reduce((s, e) => s + Number(e.spentBudget || 0), 0);
+
+        // Existing entry for this specific month
+        const existingRecord = allYearEntries.find(pr => Number(pr.month) === month);
+        const isLockedEntry = Boolean(existingRecord) && !isAdmin;
+        const currentEntry = existingRecord || {
+          completedPrograms: 0,
+          reachedBeneficiaries: 0,
+          spentBudget: 0,
+          status: "ක්‍රියාත්මක වෙමින් පවතී",
+          remarks: ""
+        };
+        const disabledAttr = isLockedEntry ? 'disabled title="වෙනස් කිරීමට Admin පිවිසෙන්න"' : '';
+        const lockedBgClass = isLockedEntry ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white text-slate-800';
+
+        return `
+          <tr class="hover:bg-slate-50 transition mp-row" data-program-id="${p.id}" data-locked="${isLockedEntry}">
+            <td class="py-3 px-3 font-bold text-slate-800 align-top">
+              ${p.serialNo}
+              ${isLockedEntry ? `<span class="block mt-1 text-[10px] text-amber-700 font-normal flex items-center gap-0.5"><i data-lucide="lock" class="w-2.5 h-2.5"></i> සුරකින ලදී</span>` : ''}
+            </td>
+            <td class="py-3 px-3 align-top">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold border mb-1 ${strat.badge}">
+                ${strat.code}. ${strat.name}
+              </span>
+              <div class="font-bold text-slate-800 text-xs sm:text-sm">${p.name}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">KPI: ${p.kpi}</div>
+            </td>
+            <td class="py-3 px-3 text-center bg-slate-50/80 align-top text-xs space-y-1">
+              <div>වැඩසටහන්: <strong class="text-slate-800">${formatNumber(p.targetPrograms)}</strong></div>
+              <div>ප්‍රතිලාභීන්: <strong class="text-slate-800">${formatNumber(p.targetBeneficiaries)}</strong></div>
+              <div>මුදල: <strong class="text-slate-800">රු. ${formatNumber(p.estimatedBudget)}</strong></div>
+            </td>
+            <td class="py-3 px-3 text-center bg-emerald-50/40 align-top text-xs space-y-1">
+              <div>සිදු කළ: <strong class="text-emerald-700">${formatNumber(cumPrograms)}</strong> / ${formatNumber(p.targetPrograms)}</div>
+              <div>ප්‍රතිලාභීන්: <strong class="text-emerald-700">${formatNumber(cumBeneficiaries)}</strong></div>
+              <div>වැය කළ: <strong class="text-emerald-700">රු. ${formatNumber(cumSpent)}</strong></div>
+            </td>
+            <td class="py-3 px-2 bg-amber-50/40 align-top">
+              <input type="number" min="0" ${disabledAttr} class="mp-input-programs w-full rounded-lg border border-slate-300 ${lockedBgClass} px-2.5 py-1.5 text-sm font-bold text-center focus:border-indigo-600 outline-none" value="${currentEntry.completedPrograms}" />
+            </td>
+            <td class="py-3 px-2 bg-amber-50/40 align-top">
+              <input type="number" min="0" ${disabledAttr} class="mp-input-beneficiaries w-full rounded-lg border border-slate-300 ${lockedBgClass} px-2.5 py-1.5 text-sm font-bold text-center focus:border-indigo-600 outline-none" value="${currentEntry.reachedBeneficiaries}" />
+            </td>
+            <td class="py-3 px-2 bg-amber-50/40 align-top">
+              <input type="number" min="0" step="0.01" ${disabledAttr} class="mp-input-spent w-full rounded-lg border border-slate-300 ${lockedBgClass} px-2.5 py-1.5 text-sm font-bold text-right focus:border-indigo-600 outline-none" value="${currentEntry.spentBudget}" />
+            </td>
+            <td class="py-3 px-2 bg-amber-50/40 align-top space-y-1.5">
+              <select ${disabledAttr} class="mp-input-status w-full rounded-lg border border-slate-300 ${lockedBgClass} px-2 py-1 text-xs font-semibold outline-none">
+                <option value="සැලසුම් කර ඇත" ${currentEntry.status === 'සැලසුම් කර ඇත' ? 'selected' : ''}>සැලසුම් කර ඇත</option>
+                <option value="ක්‍රියාත්මක වෙමින් පවතී" ${currentEntry.status === 'ක්‍රියාත්මක වෙමින් පවතී' ? 'selected' : ''}>ක්‍රියාත්මක වෙමින් පවතී</option>
+                <option value="සම්පූර්ණයි" ${currentEntry.status === 'සම්පූර්ණයි' ? 'selected' : ''}>සම්පූර්ණයි</option>
+              </select>
+              <input type="text" ${disabledAttr} placeholder="මාසික ප්‍රගති සටහන..." class="mp-input-remarks w-full rounded-lg border border-slate-300 ${lockedBgClass} px-2 py-1 text-xs outline-none" value="${currentEntry.remarks || ''}" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveAllMonthlyProgress() {
+      const year = Number(document.getElementById('mp-year-select').value);
+      const month = Number(document.getElementById('mp-month-select').value);
+      const rows = document.querySelectorAll('.mp-row');
+
+      if (rows.length === 0) {
+        showToast("සුරැකීමට වැඩසටහන් නොමැත.", "error");
+        return;
+      }
+
+      let savedCount = 0;
+      rows.forEach(row => {
+        if (row.getAttribute('data-locked') === 'true') return;
+
+        const programId = row.getAttribute('data-program-id');
+        const completedPrograms = Number(row.querySelector('.mp-input-programs').value) || 0;
+        const reachedBeneficiaries = Number(row.querySelector('.mp-input-beneficiaries').value) || 0;
+        const spentBudget = Number(row.querySelector('.mp-input-spent').value) || 0;
+        const status = row.querySelector('.mp-input-status').value;
+        const remarks = row.querySelector('.mp-input-remarks').value.trim();
+
+        const existingIdx = appState.progress.findIndex(
+          pr => pr.programId === programId && Number(pr.year) === year && Number(pr.month) === month
+        );
+
+        if (existingIdx !== -1) {
+          if (!isAdmin) return;
+          appState.progress[existingIdx] = {
+            ...appState.progress[existingIdx],
+            completedPrograms,
+            reachedBeneficiaries,
+            spentBudget,
+            status,
+            remarks
+          };
+          savedCount++;
+        } else if (completedPrograms > 0 || reachedBeneficiaries > 0 || spentBudget > 0 || remarks !== "") {
+          appState.progress.push({
+            id: "mp-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+            programId,
+            year,
+            month,
+            completedPrograms,
+            reachedBeneficiaries,
+            spentBudget,
+            status,
+            remarks
+          });
+          savedCount++;
+        }
+      });
+
+      if (savedCount === 0 && !isAdmin) {
+        showToast("නව දත්ත ඇතුළත් කර නොමැත. පෙර සුරකින ලද දත්ත වෙනස් කිරීමට Admin පිවිසෙන්න.", "error");
+        return;
+      }
+
+      saveState();
+      renderMonthlyProgressTable();
+      const monthObj = MONTHS.find(m => m.id === month);
+      showToast(`${year} ${monthObj ? monthObj.name : ''} මාසික ප්‍රගති වාර්තාව සාර්ථකව සුරකින ලදී.`);
+    }
+
+    // =========================================================================
+    // 8. TAB 5: PROGRESS SUMMARY REPORTS (INSTITUTIONAL & OVERALL)
+    // =========================================================================
+    function toggleReportFilters() {
+      const repType = document.getElementById('rep-type-select').value;
+      const dsWrapper = document.getElementById('rep-ds-wrapper');
+      const instWrapper = document.getElementById('rep-inst-wrapper');
+
+      if (repType === 'INSTITUTIONAL') {
+        dsWrapper.classList.add('hidden');
+        instWrapper.classList.remove('hidden');
+      } else {
+        dsWrapper.classList.remove('hidden');
+        instWrapper.classList.add('hidden');
+      }
+    }
+
+    function renderReportView() {
+      const repType = document.getElementById('rep-type-select').value;
+      const year = Number(document.getElementById('rep-year-select').value);
+      const monthFilter = document.getElementById('rep-month-select').value;
+      const container = document.getElementById('printable-report-area');
+
+      const periodLabel = monthFilter === 'ALL'
+        ? `${year} වර්ෂය (සමුච්චිත සමස්ත ප්‍රගතිය)`
+        : `${year} ${MONTHS.find(m => m.id === Number(monthFilter))?.name || ''} මාසය`;
+
+      if (repType === 'INSTITUTIONAL') {
+        const instId = document.getElementById('rep-inst-select').value;
+        const inst = appState.institutions.find(i => i.id === instId);
+        if (!inst) {
+          container.innerHTML = `<div class="py-12 text-center text-slate-400">${year} වර්ෂය සඳහා තෝරා ගැනීමට ආයතන සැලැස්මක් නොමැත.</div>`;
+          return;
+        }
+        renderInstitutionalReport(container, inst, year, monthFilter, periodLabel);
+      } else {
+        const dsFilter = document.getElementById('rep-ds-select').value;
+        renderOverallReport(container, dsFilter, year, monthFilter, periodLabel);
+      }
+    }
+
+    function renderInstitutionalReport(container, inst, year, monthFilter, periodLabel) {
+      const programs = appState.programs
+        .filter(p => p.institutionId === inst.id)
+        .sort((a, b) => Number(a.strategyId) - Number(b.strategyId) || a.serialNo.localeCompare(b.serialNo));
+
+      let totTargetProg = 0, totDoneProg = 0, totTargetBen = 0, totDoneBen = 0, totEst = 0, totSpent = 0;
+
+      const rowsHtml = programs.map(p => {
+        const strat = getStrategyById(p.strategyId);
+        const entries = appState.progress.filter(pr =>
+          pr.programId === p.id &&
+          Number(pr.year) === year &&
+          (monthFilter === 'ALL' || Number(pr.month) === Number(monthFilter))
+        );
+
+        const doneProg = entries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+        const doneBen = entries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+        const spentBud = entries.reduce((s, e) => s + Number(e.spentBudget || 0), 0);
+        const pct = p.targetPrograms > 0 ? Math.min(100, Math.round((doneProg / p.targetPrograms) * 100)) : 0;
+
+        totTargetProg += Number(p.targetPrograms || 0);
+        totDoneProg += doneProg;
+        totTargetBen += Number(p.targetBeneficiaries || 0);
+        totDoneBen += doneBen;
+        totEst += Number(p.estimatedBudget || 0);
+        totSpent += spentBud;
+
+        return `
+          <tr>
+            <td class="py-2 px-2.5 border border-slate-300 font-bold text-center">${p.serialNo}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-xs font-semibold">${strat.code}. ${strat.name}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-xs font-bold">${p.name}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-xs">${p.kpi}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center text-xs">${p.timeframe}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center">${formatNumber(p.targetPrograms)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center font-bold text-emerald-800">${formatNumber(doneProg)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center">${formatNumber(p.targetBeneficiaries)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center font-bold text-blue-900">${formatNumber(doneBen)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-right">${formatCurrency(p.estimatedBudget)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-right font-bold">${formatCurrency(spentBud)}</td>
+            <td class="py-2 px-2.5 border border-slate-300 text-center font-bold">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grandPct = totTargetProg > 0 ? Math.min(100, Math.round((totDoneProg / totTargetProg) * 100)) : 0;
+
+      container.innerHTML = `
+        <!-- Official Header -->
+        <div class="text-center border-b-2 border-slate-800 pb-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600">"රටම එකට" විෂ මත්ද්‍රව්‍ය රටින් තුරන් කිරීමේ ජාතික වැඩසටහන</p>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-1">ආයතනික ක්‍රියාත්මක සැලැස්ම සහ ප්‍රගති සාරාංශ වාර්තාව</h3>
+          <p class="text-sm font-semibold text-blue-900 mt-1">${inst.name} - ${inst.dsDivision} ප්‍රාදේශීය ලේකම් කොට්ඨාසය (${inst.district} දිස්ත්‍රික්කය)</p>
+          <p class="text-xs text-slate-500 mt-1">වාර්තා කාල පරාසය: <strong>${periodLabel}</strong></p>
+        </div>
+
+        <!-- Basic Institutional Profile Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+          <div>
+            <span class="font-bold text-slate-700 block mb-1">දැක්ම:</span>
+            <p class="text-slate-600 leading-relaxed">${inst.vision}</p>
+          </div>
+          <div>
+            <span class="font-bold text-slate-700 block mb-1">අරමුණ:</span>
+            <p class="text-slate-600 leading-relaxed">${inst.objective}</p>
+          </div>
+          <div>
+            <span class="font-bold text-slate-700 block mb-1">ප්‍රධාන අවදානම් හා ඉලක්කගත කලාප:</span>
+            <p class="text-slate-600 leading-relaxed">${inst.riskZones}</p>
+          </div>
+        </div>
+
+        <!-- Detailed Programs Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-slate-300 text-xs">
+            <thead>
+              <tr class="bg-slate-200 text-slate-800 font-bold">
+                <th rowspan="2" class="py-2 px-2 border border-slate-300">අනු අංකය</th>
+                <th rowspan="2" class="py-2 px-2 border border-slate-300">උපාය මාර්ගය</th>
+                <th rowspan="2" class="py-2 px-2 border border-slate-300">වැඩසටහන / ව්‍යාපෘතිය</th>
+                <th rowspan="2" class="py-2 px-2 border border-slate-300">කාර්‍යසාධන දර්ශකය</th>
+                <th rowspan="2" class="py-2 px-2 border border-slate-300">කාල රාමුව</th>
+                <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-emerald-100/70">වැඩසටහන් සංඛ්‍යාව</th>
+                <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-blue-100/70">ප්‍රතිලාභීන් සංඛ්‍යාව</th>
+                <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-amber-100/70">මූල්‍ය ප්‍රගතිය (රු.)</th>
+                <th rowspan="2" class="py-2 px-2 border border-slate-300 text-center">ප්‍රගතිය %</th>
+              </tr>
+              <tr class="bg-slate-100 text-slate-700 font-bold">
+                <th class="py-1.5 px-2 border border-slate-300 text-center">සැලසුම</th>
+                <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                <th class="py-1.5 px-2 border border-slate-300 text-center">ඉලක්කය</th>
+                <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                <th class="py-1.5 px-2 border border-slate-300 text-right">ඇස්තමේන්තුව</th>
+                <th class="py-1.5 px-2 border border-slate-300 text-right">වැය කළ මුදල</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="12" class="py-6 text-center text-slate-400">වැඩසටහන් ඇතුළත් කර නොමැත.</td></tr>`}
+            </tbody>
+            <tfoot>
+              <tr class="bg-slate-200 font-extrabold text-slate-900">
+                <td colspan="5" class="py-2.5 px-3 border border-slate-300 text-right">ආයතනික මුළු එකතුව:</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-center">${formatNumber(totTargetProg)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-center text-emerald-900">${formatNumber(totDoneProg)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-center">${formatNumber(totTargetBen)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-center text-blue-900">${formatNumber(totDoneBen)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-right">${formatCurrency(totEst)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-right">${formatCurrency(totSpent)}</td>
+                <td class="py-2.5 px-2 border border-slate-300 text-center">${grandPct}%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Official Sign-off Block -->
+        <div class="pt-10 grid grid-cols-2 gap-8 text-xs text-slate-700">
+          <div class="text-center">
+            <div class="border-t border-dotted border-slate-500 w-48 mx-auto pt-1.5 font-semibold">සකස් කළ නිලධාරියාගේ අත්සන</div>
+            <div class="text-slate-400 mt-0.5">දිනය: ..............................</div>
+          </div>
+          <div class="text-center">
+            <div class="border-t border-dotted border-slate-500 w-48 mx-auto pt-1.5 font-semibold">ආයතන ප්‍රධානියාගේ අත්සන හා නිල මුද්‍රාව</div>
+            <div class="text-slate-400 mt-0.5">දිනය: ..............................</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverallReport(container, dsFilter, year, monthFilter, periodLabel) {
+      const filteredInsts = appState.institutions.filter(i =>
+        Number(i.year || 2027) === year &&
+        (dsFilter === 'ALL' || i.dsDivision.trim() === dsFilter)
+      );
+
+      const instIds = new Set(filteredInsts.map(i => i.id));
+      const filteredPrograms = appState.programs.filter(p => instIds.has(p.institutionId));
+      const progIds = new Set(filteredPrograms.map(p => p.id));
+      const filteredProgress = appState.progress.filter(pr =>
+        progIds.has(pr.programId) &&
+        Number(pr.year) === year &&
+        (monthFilter === 'ALL' || Number(pr.month) === Number(monthFilter))
+      );
+
+      // Table 1: Strategy-wise Consolidation
+      let sTotTargetProg = 0, sTotDoneProg = 0, sTotTargetBen = 0, sTotDoneBen = 0, sTotEst = 0, sTotSpent = 0;
+
+      const strategyRows = STRATEGIES.map(strat => {
+        const sProgs = filteredPrograms.filter(p => Number(p.strategyId) === strat.id);
+        const sProgIds = new Set(sProgs.map(p => p.id));
+        const sEntries = filteredProgress.filter(pr => sProgIds.has(pr.programId));
+
+        const tProg = sProgs.reduce((s, p) => s + Number(p.targetPrograms || 0), 0);
+        const dProg = sEntries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+        const tBen = sProgs.reduce((s, p) => s + Number(p.targetBeneficiaries || 0), 0);
+        const dBen = sEntries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+        const est = sProgs.reduce((s, p) => s + Number(p.estimatedBudget || 0), 0);
+        const spent = sEntries.reduce((s, e) => s + Number(e.spentBudget || 0), 0);
+        const pct = tProg > 0 ? Math.min(100, Math.round((dProg / tProg) * 100)) : 0;
+
+        sTotTargetProg += tProg; sTotDoneProg += dProg;
+        sTotTargetBen += tBen; sTotDoneBen += dBen;
+        sTotEst += est; sTotSpent += spent;
+
+        return `
+          <tr>
+            <td class="py-2 px-3 border border-slate-300 font-bold text-center">${strat.code}</td>
+            <td class="py-2 px-3 border border-slate-300 font-semibold">${strat.name}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center">${formatNumber(tProg)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold text-emerald-800">${formatNumber(dProg)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center">${formatNumber(tBen)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold text-blue-900">${formatNumber(dBen)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-right">${formatCurrency(est)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-right font-bold">${formatCurrency(spent)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const sGrandPct = sTotTargetProg > 0 ? Math.min(100, Math.round((sTotDoneProg / sTotTargetProg) * 100)) : 0;
+
+      // Table 2: Institution-wise Consolidation
+      const instRows = filteredInsts.map((inst, index) => {
+        const iProgs = filteredPrograms.filter(p => p.institutionId === inst.id);
+        const iProgIds = new Set(iProgs.map(p => p.id));
+        const iEntries = filteredProgress.filter(pr => iProgIds.has(pr.programId));
+
+        const tProg = iProgs.reduce((s, p) => s + Number(p.targetPrograms || 0), 0);
+        const dProg = iEntries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+        const tBen = iProgs.reduce((s, p) => s + Number(p.targetBeneficiaries || 0), 0);
+        const dBen = iEntries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+        const est = iProgs.reduce((s, p) => s + Number(p.estimatedBudget || 0), 0);
+        const spent = iEntries.reduce((s, e) => s + Number(e.spentBudget || 0), 0);
+        const pct = tProg > 0 ? Math.min(100, Math.round((dProg / tProg) * 100)) : 0;
+
+        return `
+          <tr>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold">${index + 1}</td>
+            <td class="py-2 px-3 border border-slate-300 font-bold text-slate-800">${inst.name}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center">${formatNumber(tProg)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold text-emerald-800">${formatNumber(dProg)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center">${formatNumber(tBen)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold text-blue-900">${formatNumber(dBen)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-right">${formatCurrency(est)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-right font-bold">${formatCurrency(spent)}</td>
+            <td class="py-2 px-3 border border-slate-300 text-center font-bold">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- Official Header -->
+        <div class="text-center border-b-2 border-slate-800 pb-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600">"රටම එකට" විෂ මත්ද්‍රව්‍ය රටින් තුරන් කිරීමේ ජාතික වැඩසටහන</p>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-1">සමස්ත ඒකාබද්ධ ප්‍රගති සාරාංශ වාර්තාව</h3>
+          <p class="text-sm font-semibold text-blue-900 mt-1">
+            ${dsFilter === 'ALL' ? 'සියලුම ප්‍රාදේශීය ලේකම් කොට්ඨාස' : dsFilter + ' ප්‍රාදේශීය ලේකම් කොට්ඨාසය'} | සහභාගී වූ ආයතන: ${filteredInsts.length}
+          </p>
+          <p class="text-xs text-slate-500 mt-1">වාර්තා කාල පරාසය: <strong>${periodLabel}</strong></p>
+        </div>
+
+        <!-- Section 1: By 7 Strategies -->
+        <div class="space-y-2">
+          <h4 class="text-sm font-extrabold text-slate-800 bg-slate-100 px-3 py-2 border-l-4 border-blue-900">
+            1. ප්‍රධාන උපාය මාර්ග 07 අනුව සමස්ත ප්‍රගති සාරාංශය
+          </h4>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead>
+                <tr class="bg-slate-200 text-slate-800 font-bold">
+                  <th rowspan="2" class="py-2 px-2 border border-slate-300">අංකය</th>
+                  <th rowspan="2" class="py-2 px-3 border border-slate-300 text-left">වැඩසටහන් උපාය මාර්ගය</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-emerald-100/70">වැඩසටහන් සංඛ්‍යාව</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-blue-100/70">ප්‍රතිලාභීන් සංඛ්‍යාව</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-amber-100/70">මූල්‍ය ප්‍රගතිය (රු.)</th>
+                  <th rowspan="2" class="py-2 px-2 border border-slate-300 text-center">ප්‍රගතිය %</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-700 font-bold">
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">සැලසුම</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ඉලක්කය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-right">ඇස්තමේන්තුව</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-right">වැය කළ මුදල</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${strategyRows}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-200 font-extrabold text-slate-900">
+                  <td colspan="2" class="py-2.5 px-3 border border-slate-300 text-right">සමස්ත මුළු එකතුව:</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-center">${formatNumber(sTotTargetProg)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-center text-emerald-900">${formatNumber(sTotDoneProg)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-center">${formatNumber(sTotTargetBen)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-center text-blue-900">${formatNumber(sTotDoneBen)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-right">${formatCurrency(sTotEst)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-right">${formatCurrency(sTotSpent)}</td>
+                  <td class="py-2.5 px-2 border border-slate-300 text-center">${sGrandPct}%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: By Participating Institutions -->
+        <div class="space-y-2 pt-4">
+          <h4 class="text-sm font-extrabold text-slate-800 bg-slate-100 px-3 py-2 border-l-4 border-teal-700">
+            2. ක්‍රියාත්මක ආයතන අනුව සමස්ත ප්‍රගති සාරාංශය
+          </h4>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead>
+                <tr class="bg-slate-200 text-slate-800 font-bold">
+                  <th rowspan="2" class="py-2 px-2 border border-slate-300">අනු අංකය</th>
+                  <th rowspan="2" class="py-2 px-3 border border-slate-300 text-left">ක්‍රියාත්මක ආයතනය</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-emerald-100/70">වැඩසටහන් සංඛ්‍යාව</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-blue-100/70">ප්‍රතිලාභීන් සංඛ්‍යාව</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-slate-300 text-center bg-amber-100/70">මූල්‍ය ප්‍රගතිය (රු.)</th>
+                  <th rowspan="2" class="py-2 px-2 border border-slate-300 text-center">ප්‍රගතිය %</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-700 font-bold">
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">සැලසුම</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ඉලක්කය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-center">ප්‍රගතිය</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-right">ඇස්තමේන්තුව</th>
+                  <th class="py-1.5 px-2 border border-slate-300 text-right">වැය කළ මුදල</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${instRows || `<tr><td colspan="9" class="py-6 text-center text-slate-400">ආයතන දත්ත නොමැත.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Official Sign-off Block -->
+        <div class="pt-10 grid grid-cols-2 gap-8 text-xs text-slate-700">
+          <div class="text-center">
+            <div class="border-t border-dotted border-slate-500 w-52 mx-auto pt-1.5 font-semibold">සම්බන්ධීකරණ නිලධාරියාගේ අත්සන</div>
+            <div class="text-slate-400 mt-0.5">දිනය: ..............................</div>
+          </div>
+          <div class="text-center">
+            <div class="border-t border-dotted border-slate-500 w-52 mx-auto pt-1.5 font-semibold">ප්‍රාදේශීය ලේකම්ගේ අනුමැතිය හා නිල මුද්‍රාව</div>
+            <div class="text-slate-400 mt-0.5">දිනය: ..............................</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. EXPORT & RESET UTILITIES
+    // =========================================================================
+    function exportReportCSV() {
+      const year = Number(document.getElementById('rep-year-select').value);
+      const monthFilter = document.getElementById('rep-month-select').value;
+      const repType = document.getElementById('rep-type-select').value;
+      const instId = document.getElementById('rep-inst-select').value;
+      const dsFilter = document.getElementById('rep-ds-select').value;
+
+      let targetPrograms = appState.programs;
+      if (repType === 'INSTITUTIONAL') {
+        targetPrograms = targetPrograms.filter(p => p.institutionId === instId);
+      } else {
+        const instIds = new Set(
+          appState.institutions
+            .filter(i => Number(i.year || 2027) === year && (dsFilter === 'ALL' || i.dsDivision.trim() === dsFilter))
+            .map(i => i.id)
+        );
+        targetPrograms = targetPrograms.filter(p => instIds.has(p.institutionId));
+      }
+
+      const headers = [
+        "වර්ෂය", "දිස්ත්‍රික්කය", "ප්‍රාදේශීය ලේකම් කොට්ඨාසය", "ක්‍රියාත්මක ආයතනය",
+        "උපාය මාර්ගය", "අනු අංකය", "වැඩසටහන / ව්‍යාපෘතිය", "කාර්‍යසාධන දර්ශකය",
+        "කාල රාමුව", "සැලසුම් කළ වැඩසටහන්", "සිදු කළ වැඩසටහන්",
+        "ඉලක්කගත ප්‍රතිලාභීන්", "සැබෑ ප්‍රතිලාභීන්",
+        "ඇස්තමේන්තු මුදල (රු.)", "වැය කළ මුදල (රු.)", "වෙනත්"
+      ];
+
+      const csvRows = [headers.join(",")];
+
+      targetPrograms.forEach(p => {
+        const inst = appState.institutions.find(i => i.id === p.institutionId) || {};
+        const strat = getStrategyById(p.strategyId);
+        const entries = appState.progress.filter(pr =>
+          pr.programId === p.id &&
+          Number(pr.year) === year &&
+          (monthFilter === 'ALL' || Number(pr.month) === Number(monthFilter))
+        );
+
+        const doneProg = entries.reduce((s, e) => s + Number(e.completedPrograms || 0), 0);
+        const doneBen = entries.reduce((s, e) => s + Number(e.reachedBeneficiaries || 0), 0);
+        const spentBud = entries.reduce((s, e) => s + Number(e.spentBudget || 0), 0);
+
+        const row = [
+          inst.year || year,
+          inst.district || "",
+          inst.dsDivision || "",
+          inst.name || "",
+          `${strat.code}. ${strat.name}`,
+          p.serialNo,
+          p.name,
+          p.kpi,
+          p.timeframe,
+          p.targetPrograms,
+          doneProg,
+          p.targetBeneficiaries,
+          doneBen,
+          p.estimatedBudget,
+          spentBud,
+          p.remarks || ""
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`);
+
+        csvRows.push(row.join(","));
+      });
+
+      // Add UTF-8 BOM so Excel opens Sinhala text cleanly
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Ratama_Ekata_Progress_Report_${year}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Excel (CSV) වාර්තාව බාගත කරන ලදී.");
+    }
+
+    function exportAllDataJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ratama_ekata_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("පද්ධති දත්ත Backup ගොනුව බාගත විය.");
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function restoreSampleData() {
+      appState = getInitialSampleData();
+      saveState();
+      syncAllInstitutionDropdowns();
+      loadInstitutionToForm(appState.institutions[0].id);
+      renderDashboard();
+      renderMonthlyProgressTable();
+      renderReportView();
+      closeResetModal();
+      showToast("මීගහකිවුල නියැදි දත්ත නැවත පූරණය කරන ලදී.");
+    }
+
+    function clearAllDataEmpty() {
+      appState = { institutions: [], programs: [], progress: [] };
+      saveState();
+      syncAllInstitutionDropdowns();
+      loadInstitutionToForm("NEW");
+      renderDashboard();
+      renderMonthlyProgressTable();
+      renderReportView();
+      closeResetModal();
+      showToast("සියලු දත්ත මකා හිස් පද්ධතිය සකස් කරන ලදී.");
+    }
+  </script>
+</body>
+</html>
